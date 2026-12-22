@@ -137,7 +137,7 @@
       <div>
         <label for="saludo">Saludo final (opcional)</label>
         <input id="saludo" type="text" maxlength="60" autocomplete="off"
-               placeholder="¡Feliz Navidad, …!">
+               placeholder="¡Feliz Navidad, …! (los … se sustituyen por el nombre)">
       </div>
       <div>
         <label for="remitente">Tu nombre, quien la envía (opcional)</label>
@@ -1013,7 +1013,8 @@ let scene = null, playing = null;
 function currentScene() {
   const name = $("nombre").value.trim() || "Sofía";
   const surface = document.querySelector("input[name=superficie]:checked").value;
-  const greeting = $("saludo").value.trim() || `¡Feliz Navidad, ${name}!`;
+  const greeting = ($("saludo").value.trim() || `¡Feliz Navidad, ${name}!`)
+    .replace(/\{nombre\}|\.\.\.|…/g, name);
   return buildScene(name, surface, greeting);
 }
 function poster() {
