@@ -9,6 +9,10 @@
 <meta property="og:description" content="Una esquiadora o patinadora traza tu nombre en la nieve o el hielo. Crea la tuya gratis y compártela por enlace o vídeo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deaguinaga.es/">
+<meta property="og:image" content="https://deaguinaga.es/og-felicitacion.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea un vídeo de felicitación navideña: una esquiadora o patinadora traza un nombre en la nieve o el hielo y al final se lee en la estela. Gratis, en tu navegador.">
 <style>
   :root { color-scheme: light; }
@@ -123,7 +127,7 @@
                placeholder="¡Feliz Navidad, …!">
       </div>
       <div>
-        <label class="opcion-anuncio">
+        <label class="opcion-anuncio" id="opcion-anuncio" hidden>
           <input id="anuncio" type="checkbox">
           Simular anuncio recompensado antes de grabar
         </label>
@@ -170,8 +174,7 @@
     servidor. Ten en cuenta que si compartes el enlace, el nombre viaja
     dentro de la propia dirección web.</p>
     <h2>Preguntas frecuentes</h2>
-    <p><strong>¿Es gratis?</strong> Sí. La página se financia con
-    publicidad.</p>
+    <p><strong>¿Es gratis?</strong> Sí, es gratis.</p>
     <p><strong>¿Puedo poner dos nombres?</strong> Sí, los nombres largos
     con espacio se escriben en dos líneas.</p>
     <p><strong>¿En qué formato se descarga?</strong> MP4 en Chrome,
@@ -179,7 +182,7 @@
   </section>
 
   <!-- Espacio publicitario: sustituir por el bloque de AdSense/Ad Manager -->
-  <div class="anuncio" id="anuncio-banner">Espacio publicitario (728×90)</div>
+  <div class="anuncio" id="anuncio-banner" hidden>Espacio publicitario (728×90)</div>
 
   <p class="privacidad">El vídeo se genera entero en tu navegador: el nombre no se envía a ningún servidor.<br>
   <a href="privacidad-web.html" style="color:#fff">Privacidad y cookies</a> ·
@@ -1124,6 +1127,7 @@ function initAds() {
   window.adBreak = window.adConfig = o => window.adsbygoogle.push(o);
   if (ADSENSE_SLOT_BANNER) {
     const box = $("anuncio-banner");
+    box.hidden = false;
     box.textContent = "";
     box.style.border = "0";
     const ins = document.createElement("ins");
@@ -1158,6 +1162,8 @@ function refreshShare() {
 }
 function init() {
   initAds();
+  if (new URLSearchParams(location.search).has("simular-anuncio"))
+    $("opcion-anuncio").hidden = false;
   const params = new URLSearchParams(location.search);
   const isRecipient = params.has("nombre");
   if (isRecipient) {
