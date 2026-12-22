@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felicitación navideña con tu nombre en la nieve</title>
+<meta name="description" content="Crea un vídeo de felicitación navideña: una esquiadora o patinadora traza un nombre en la nieve o el hielo y al final se lee en la estela. Gratis, en tu navegador.">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(180deg, #16324f, #2c5a84 55%, #dfeef9);
+    color: #14304a; min-height: 100vh;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 {
+    color: #fff; text-align: center; font-size: clamp(1.5rem, 4vw, 2.3rem);
+    margin: 10px 0 4px; text-shadow: 0 2px 10px rgba(0,0,0,.35);
+  }
+  .sub { color: #dcecf8; text-align: center; margin: 0 0 18px; }
+  .tarjeta {
+    background: rgba(255,255,255,.96); border-radius: 16px;
+    padding: 18px; box-shadow: 0 12px 34px rgba(10,35,60,.35);
+  }
+  .controles {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;
+  }
+  @media (max-width: 640px) { .controles { grid-template-columns: 1fr; } }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"] {
+    width: 100%; padding: 11px 12px; font-size: 1.05rem;
+    border: 1.5px solid #b9d2e6; border-radius: 10px;
+  }
+  input[type="text"]:focus { outline: 2px solid #2c7fb8; border-color: transparent; }
+  .superficies { display: flex; gap: 10px; }
+  .superficies label {
+    flex: 1; text-align: center; padding: 11px 6px; margin: 0; cursor: pointer;
+    border: 1.5px solid #b9d2e6; border-radius: 10px; font-weight: 600;
+    background: #f2f8fd;
+  }
+  .superficies input { accent-color: #b4232e; }
+  .superficies label:has(input:checked) {
+    border-color: #b4232e; background: #fdf0f1;
+  }
+  canvas, video {
+    width: 100%; height: auto; display: block; border-radius: 12px;
+    background: #cfe4f4;
+  }
+  video { margin-top: 14px; }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  button, .descarga {
+    border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer;
+    font-size: 1rem; font-weight: 700; text-decoration: none;
+    display: inline-block;
+  }
+  #grabar { background: #b4232e; color: #fff; }
+  #ver { background: #2c7fb8; color: #fff; }
+  #cancelar { background: #e8eef4; color: #33506b; }
+  #compartir { background: #1e8a4c; color: #fff; }
+  .descarga { background: #14304a; color: #fff; }
+  button:disabled { opacity: .55; cursor: wait; }
+  progress { width: 100%; height: 10px; margin-top: 12px; accent-color: #b4232e; }
+  #estado { min-height: 1.4em; margin: 8px 0 0; color: #33506b; }
+  #duracion { color: #6b87a0; font-size: .9rem; margin: 4px 0 0; }
+  .opcion-anuncio { margin-top: 12px; font-weight: 500; color: #33506b; }
+  .anuncio {
+    margin: 18px auto 0; max-width: 728px; min-height: 90px;
+    border: 1.5px dashed rgba(255,255,255,.65); border-radius: 10px;
+    color: rgba(255,255,255,.85); display: flex; align-items: center;
+    justify-content: center; font-size: .9rem; text-align: center; padding: 10px;
+  }
+  .privacidad { color: #dcecf8; text-align: center; font-size: .9rem; margin-top: 14px; }
+  #modal-anuncio {
+    position: fixed; inset: 0; background: rgba(8,25,42,.78);
+    display: flex; align-items: center; justify-content: center; z-index: 10;
+  }
+  #modal-anuncio[hidden] { display: none; }
+  .modal-caja {
+    background: #fff; border-radius: 16px; padding: 28px; text-align: center;
+    max-width: 420px; margin: 16px;
+  }
+  .modal-caja .grande { font-size: 2.4rem; font-weight: 800; color: #b4232e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tu nombre, trazado en la nieve</h1>
+  <p class="sub">Una esquiadora o patinadora lo escribe sin que se adivine… hasta que la cámara se aleja.</p>
+
+  <section class="tarjeta">
+    <div id="destinatario" hidden>
+      <p style="text-align:center;font-size:1.15rem;margin:0 0 12px">
+        Alguien te ha enviado una felicitación. Pulsa para verla.</p>
+      <div class="botones" style="justify-content:center;margin:0 0 16px">
+        <button id="ver-destinatario" type="button" style="background:#b4232e;color:#fff">
+          Ver mi felicitación</button>
+        <button id="crear-mia" type="button" style="background:#e8eef4;color:#33506b">
+          Crear la mía</button>
+      </div>
+    </div>
+    <div class="controles">
+      <div>
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" value="Lucía" maxlength="28"
+               autocomplete="off" placeholder="Escribe un nombre">
+      </div>
+      <div>
+        <label>Superficie</label>
+        <div class="superficies">
+          <label><input type="radio" name="superficie" value="nieve" checked> Nieve · esquí</label>
+          <label><input type="radio" name="superficie" value="hielo"> Hielo · patines</label>
+        </div>
+      </div>
+      <div>
+        <label for="saludo">Saludo final (opcional)</label>
+        <input id="saludo" type="text" maxlength="60" autocomplete="off"
+               placeholder="¡Feliz Navidad, …!">
+      </div>
+      <div>
+        <label class="opcion-anuncio">
+          <input id="anuncio" type="checkbox">
+          Simular anuncio recompensado antes de grabar
+        </label>
+        <p id="duracion"></p>
+      </div>
+    </div>
+
+    <canvas id="lienzo" width="1280" height="720"></canvas>
+    <progress id="progreso" max="1" value="0"></progress>
+    <p id="estado">Escribe un nombre y pulsa «Grabar y descargar».</p>
+
+    <div class="botones">
+      <button id="grabar" type="button">Grabar y descargar vídeo</button>
+      <button id="ver" type="button">Ver vista previa</button>
+      <button id="cancelar" type="button" hidden>Cancelar</button>
+      <a id="descargar" class="descarga" hidden></a>
+      <button id="compartir" type="button" hidden>Compartir</button>
+    </div>
+
+    <video id="resultado" controls playsinline hidden></video>
+
+    <h2 style="margin:22px 0 6px">Compartir</h2>
+    <p style="margin:0 0 10px;color:#33506b">
+      <strong>Enlace directo:</strong> quien lo abra verá la felicitación
+      al instante, sin descargar nada. O graba el vídeo para enviarlo
+      como archivo, por ejemplo por WhatsApp.</p>
+    <label for="enlace">Enlace de esta felicitación</label>
+    <input id="enlace" type="text" readonly>
+    <div class="botones">
+      <button id="copiar" type="button" style="background:#14304a;color:#fff">Copiar enlace</button>
+      <a id="whatsapp" class="descarga" style="background:#1e8a4c" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="telegram" class="descarga" style="background:#2c7fb8" target="_blank" rel="noopener">Telegram</a>
+    </div>
+  </section>
+
+  <section class="tarjeta" style="margin-top:18px">
+    <h2 style="margin-top:0">Cómo funciona</h2>
+    <p>Escribe un nombre, elige nieve con esquís o hielo con patines, y
+    una deportista lo trazará en un solo trazo, vista desde detrás para
+    que no se adivinen las letras. Al final la cámara se aleja y el
+    nombre se lee completo en la estela. Los acentos y puntos se hacen
+    con un salto, como en patinaje artístico.</p>
+    <p>Todo se genera en tu navegador: el nombre no se envía a ningún
+    servidor. Ten en cuenta que si compartes el enlace, el nombre viaja
+    dentro de la propia dirección web.</p>
+    <h2>Preguntas frecuentes</h2>
+    <p><strong>¿Es gratis?</strong> Sí. La página se financia con
+    publicidad.</p>
+    <p><strong>¿Puedo poner dos nombres?</strong> Sí, los nombres largos
+    con espacio se escriben en dos líneas.</p>
+    <p><strong>¿En qué formato se descarga?</strong> MP4 en Chrome,
+    Edge y Safari recientes; WebM en Firefox.</p>
+  </section>
+
+  <!-- Espacio publicitario: sustituir por el bloque de AdSense/Ad Manager -->
+  <div class="anuncio" id="anuncio-banner">Espacio publicitario (728×90)</div>
+
+  <p class="privacidad">El vídeo se genera entero en tu navegador: el nombre no se envía a ningún servidor.<br>
+  <a href="privacidad-web.html" style="color:#fff">Privacidad y cookies</a> ·
+  <a href="terminos.html" style="color:#fff">Términos</a> ·
+  <a href="agua.html" style="color:#fff">AguaMunicipal</a></p>
+</main>
+
+<div id="modal-anuncio" hidden>
+  <div class="modal-caja">
+    <p><strong>Anuncio recompensado</strong> (simulado)</p>
+    <p>Aquí irá el anuncio real. Tu vídeo se grabará en</p>
+    <p class="grande"><span id="cuenta">5</span> s</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Felicitación navideña con nombre trazado — render en el navegador.
+   Puerto a JavaScript/Canvas del generador en Python: mismo alfabeto de
+   un solo trazo, misma cámara en tercera persona y misma revelación. */
+const W = 1280, H = 720;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeIO = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const lerpAngle = (a, b, t) => {
+  let d = (b - a + Math.PI) % (2 * Math.PI) - Math.PI;
+  return a + d * t;
+};
+const lerpColor = (a, b, t) =>
+  `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).join(",")})`;
+const rgb = c => `rgb(${c.join(",")})`;
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ------------------------------------------------ alfabeto de un trazo */
+const ALFABETO = {"letters": {"A": [0.56, [[0, 1], [0.28, 0], [0.56, 1]], [[[0.13, 0.68], [0.43, 0.68]]]], "B": [0.56, [[0, 1], [0, 0], [0.34, 0], [0.52, 0.18], [0.34, 0.42], [0, 0.45], [0.4, 0.48], [0.56, 0.72], [0.38, 1]], []], "C": [0.54, [[0.52, 0.88], [0.36, 1], [0.16, 0.94], [0.03, 0.7], [0.05, 0.38], [0.2, 0.12], [0.38, 0.02], [0.52, 0.14], [0.38, 0.02], [0.2, 0.12], [0.05, 0.38], [0.03, 0.7], [0.16, 0.94], [0.36, 1], [0.52, 0.88]], []], "D": [0.58, [[0, 1], [0, 0], [0.3, 0], [0.58, 0.3], [0.58, 0.7], [0.3, 1]], []], "E": [0.52, [[0.52, 0], [0, 0], [0, 1], [0.52, 1]], [[[0, 0.5], [0.42, 0.5]]]], "F": [0.5, [[0.52, 0], [0, 0], [0, 1]], [[[0, 0.5], [0.4, 0.5]]]], "G": [0.56, [[0.54, 0.2], [0.3, 0], [0.05, 0.3], [0.05, 0.72], [0.28, 1], [0.54, 0.92], [0.54, 0.62], [0.34, 0.62]], []], "H": [0.52, [[0, 1], [0, 0], [0, 0.5], [0.52, 0.5], [0.52, 0], [0.52, 1]], []], "I": [0.42, [[0.04, 0], [0.38, 0], [0.21, 0], [0.21, 1], [0.04, 1], [0.38, 1]], []], "J": [0.5, [[0.5, 0], [0.5, 0.78], [0.34, 1.02], [0.08, 0.96], [0.04, 0.78]], [[[0.16, 0], [0.5, 0]]]], "K": [0.54, [[0, 1], [0, 0], [0, 0.55], [0.5, 0], [0.18, 0.42], [0.54, 1]], []], "L": [0.5, [[0, 0], [0, 1], [0.5, 1]], []], "M": [0.62, [[0, 1], [0, 0], [0.31, 0.55], [0.62, 0], [0.62, 1]], []], "N": [0.56, [[0, 1], [0, 0], [0.56, 1], [0.56, 0], [0.56, 1]], []], "O": [0.56, [[0.28, 1], [0.02, 0.78], [0.02, 0.28], [0.28, 0], [0.54, 0.28], [0.54, 0.78], [0.28, 1]], []], "P": [0.56, [[0, 1], [0, 0], [0.36, 0], [0.56, 0.2], [0.36, 0.46], [0, 0.46], [0, 1]], []], "Q": [0.58, [[0.28, 1], [0.02, 0.78], [0.02, 0.28], [0.28, 0], [0.54, 0.28], [0.54, 0.78], [0.28, 1]], [[[0.36, 0.78], [0.62, 1.1]]]], "R": [0.56, [[0, 1], [0, 0], [0.36, 0], [0.56, 0.2], [0.36, 0.46], [0, 0.46], [0.3, 0.46], [0.56, 1]], []], "S": [0.52, [[0.5, 0.16], [0.28, 0], [0.06, 0.18], [0.1, 0.42], [0.42, 0.58], [0.5, 0.82], [0.28, 1], [0.04, 0.88]], []], "T": [0.56, [[0, 0], [0.56, 0], [0.28, 0], [0.28, 1]], []], "U": [0.56, [[0, 0], [0, 0.72], [0.28, 1], [0.56, 0.72], [0.56, 0], [0.56, 1]], []], "V": [0.56, [[0, 0], [0.28, 1], [0.56, 0]], []], "W": [0.74, [[0, 0], [0.18, 1], [0.37, 0.35], [0.56, 1], [0.74, 0]], []], "X": [0.52, [[0, 1], [0.52, 0]], [[[0, 0], [0.52, 1]]]], "Y": [0.56, [[0, 0], [0.28, 0.45], [0.56, 0], [0.28, 0.45], [0.28, 1]], []], "Z": [0.54, [[0, 0], [0.54, 0], [0, 1], [0.54, 1]], []], "a": [0.46, [[0.4, 1], [0.4, 0.45], [0.26, 0.44], [0.1, 0.54], [0.04, 0.72], [0.12, 0.92], [0.28, 1], [0.4, 0.96]], []], "b": [0.48, [[0, 1], [0, 0], [0, 0.62], [0.3, 0.42], [0.48, 0.62], [0.42, 0.92], [0.15, 1]], []], "c": [0.46, [[0.45, 0.92], [0.32, 1], [0.16, 0.95], [0.05, 0.8], [0.06, 0.6], [0.18, 0.46], [0.34, 0.46], [0.44, 0.56], [0.34, 0.46], [0.18, 0.46], [0.06, 0.6], [0.05, 0.8], [0.16, 0.95], [0.32, 1], [0.45, 0.92]], []], "d": [0.48, [[0.42, 1], [0.42, 0], [0.42, 0.52], [0.28, 0.44], [0.1, 0.54], [0.04, 0.72], [0.12, 0.92], [0.28, 1], [0.42, 0.96]], []], "e": [0.48, [[0.04, 0.72], [0.42, 0.72], [0.44, 0.58], [0.36, 0.46], [0.2, 0.43], [0.08, 0.54], [0.04, 0.76], [0.14, 0.94], [0.3, 1], [0.44, 0.94]], []], "f": [0.36, [[0.42, 0.08], [0.22, 0], [0.14, 0.25], [0.14, 1]], [[[0.02, 0.48], [0.34, 0.48]]]], "g": [0.48, [[0.42, 1], [0.42, 0.45], [0.26, 0.44], [0.1, 0.54], [0.04, 0.72], [0.12, 0.92], [0.28, 1], [0.42, 0.96], [0.42, 1.3], [0.24, 1.42], [0.04, 1.32]], []], "h": [0.46, [[0, 1], [0, 0], [0, 0.58], [0.24, 0.44], [0.44, 0.58], [0.44, 1]], []], "i": [0.28, [[0.14, 0.45], [0.14, 1]], [[[0.13, 0.16], [0.16, 0.23]]]], "j": [0.32, [[0.3, 0.45], [0.3, 1.25], [0.12, 1.42], [0, 1.28]], [[[0.29, 0.16], [0.32, 0.23]]]], "k": [0.46, [[0, 1], [0, 0], [0, 0.72], [0.4, 0.45], [0.16, 0.68], [0.44, 1]], []], "l": [0.28, [[0.14, 0], [0.14, 1]], []], "m": [0.74, [[0, 1], [0, 0.52], [0.16, 0.44], [0.34, 0.56], [0.36, 1], [0.36, 0.56], [0.52, 0.44], [0.7, 0.56], [0.72, 1]], []], "n": [0.46, [[0, 1], [0, 0.52], [0.16, 0.44], [0.34, 0.56], [0.36, 1]], []], "o": [0.48, [[0.24, 1], [0.08, 0.94], [0.02, 0.74], [0.08, 0.54], [0.24, 0.44], [0.4, 0.54], [0.46, 0.74], [0.4, 0.94], [0.24, 1]], []], "p": [0.5, [[0, 1.38], [0, 0.45], [0.2, 0.44], [0.38, 0.52], [0.48, 0.7], [0.4, 0.9], [0.2, 0.99], [0, 0.95]], []], "q": [0.48, [[0.42, 1], [0.42, 0.45], [0.26, 0.44], [0.1, 0.54], [0.04, 0.72], [0.12, 0.92], [0.28, 1], [0.42, 0.96], [0.42, 1.38], [0.54, 1.3]], []], "r": [0.4, [[0, 1], [0, 0.48], [0.14, 0.44], [0.3, 0.48], [0.4, 0.6]], []], "s": [0.44, [[0.08, 0.93], [0.24, 0.99], [0.4, 0.9], [0.36, 0.74], [0.16, 0.64], [0.12, 0.52], [0.26, 0.44], [0.42, 0.52]], []], "t": [0.38, [[0.2, 0.18], [0.2, 0.9], [0.36, 1]], [[[0.04, 0.48], [0.38, 0.48]]]], "u": [0.46, [[0, 0.45], [0, 0.78], [0.1, 0.95], [0.26, 1], [0.4, 0.92], [0.44, 0.78], [0.44, 0.45], [0.44, 1]], []], "v": [0.48, [[0, 0.45], [0.24, 1], [0.48, 0.45]], []], "w": [0.66, [[0, 0.45], [0.16, 1], [0.33, 0.58], [0.5, 1], [0.66, 0.45]], []], "x": [0.44, [[0, 1], [0.44, 0.45]], [[[0, 0.45], [0.44, 1]]]], "y": [0.48, [[0, 0.45], [0.24, 0.92], [0.48, 0.45], [0.24, 0.92], [0.16, 1.32], [0.02, 1.36]], []], "z": [0.44, [[0, 0.45], [0.44, 0.45], [0, 1], [0.44, 1]], []], "-": [0.4, [[0, 0.68], [0.4, 0.68]], []], "'": [0.2, [[0.14, 0.02], [0.06, 0.22]], []], "0": [0.52, [[0.26, 1], [0.02, 0.76], [0.04, 0.24], [0.26, 0], [0.48, 0.24], [0.5, 0.76], [0.26, 1]], []], "1": [0.4, [[0.08, 0.18], [0.26, 0], [0.26, 1], [0.08, 1], [0.42, 1]], []], "2": [0.5, [[0.06, 0.2], [0.26, 0], [0.48, 0.18], [0.44, 0.48], [0, 1], [0.5, 1]], []], "3": [0.5, [[0.06, 0.12], [0.36, 0], [0.48, 0.24], [0.28, 0.46], [0.48, 0.58], [0.44, 0.88], [0.2, 1], [0.04, 0.88]], []], "4": [0.52, [[0.36, 1], [0.36, 0], [0, 0.68], [0.52, 0.68]], []], "5": [0.5, [[0.48, 0], [0.06, 0], [0.04, 0.44], [0.34, 0.4], [0.5, 0.62], [0.4, 0.94], [0.12, 1], [0.02, 0.86]], []], "6": [0.5, [[0.46, 0.14], [0.2, 0.34], [0.04, 0.72], [0.16, 0.98], [0.4, 0.96], [0.5, 0.72], [0.34, 0.5], [0.08, 0.58]], []], "7": [0.5, [[0, 0], [0.5, 0], [0.22, 1]], []], "8": [0.5, [[0.25, 0.48], [0.06, 0.3], [0.14, 0.04], [0.36, 0.04], [0.44, 0.3], [0.25, 0.48], [0.04, 0.7], [0.14, 0.98], [0.36, 0.98], [0.46, 0.7], [0.25, 0.48]], []], "9": [0.5, [[0.04, 0.86], [0.3, 0.66], [0.46, 0.28], [0.34, 0.02], [0.1, 0.04], [0, 0.28], [0.16, 0.5], [0.42, 0.42]], []]}, "accented": {"Á": ["A", "accent"], "É": ["E", "accent"], "Í": ["I", "accent"], "Ó": ["O", "accent"], "Ú": ["U", "accent"], "á": ["a", "accent"], "é": ["e", "accent"], "í": ["i", "accent"], "ó": ["o", "accent"], "ú": ["u", "accent"], "Ñ": ["N", "tilde"], "ñ": ["n", "tilde"], "Ü": ["U", "umlaut"], "ü": ["u", "umlaut"]}};
+const LETTERS = ALFABETO.letters, ACCENTED = ALFABETO.accented;
+
+function letterDef(ch) {
+  if (LETTERS[ch]) {
+    const [w, main, extras] = LETTERS[ch];
+    return { w, main, extras: extras.map(e => e.slice()) };
+  }
+  if (ACCENTED[ch]) {
+    const [base, kind] = ACCENTED[ch];
+    const [w, main, extras0] = LETTERS[base];
+    const extras = extras0.filter(() => !"ij".includes(base))
+      .map(e => e.slice());
+    const cx = w / 2, top = base === base.toUpperCase() ? 0 : 0.45;
+    if (kind === "accent") extras.push([[cx - .09, top - .16], [cx + .09, top - .30]]);
+    else if (kind === "tilde") extras.push([[cx - .16, top - .20], [cx - .05, top - .30],
+                                            [cx + .06, top - .18], [cx + .17, top - .28]]);
+    else {
+      extras.push([[cx - .13, top - .24], [cx - .11, top - .17]]);
+      extras.push([[cx + .11, top - .24], [cx + .13, top - .17]]);
+    }
+    return { w, main, extras };
+  }
+  return null;
+}
+
+function buildName(name) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) throw new Error("nombre vacío");
+  const tracking = 0.22;
+  const wordWidth = word => {
+    let total = 0;
+    for (const ch of word) { const d = letterDef(ch); if (d) total += d.w + tracking; }
+    return total ? total - tracking : 0;
+  };
+  const widths = words.map(wordWidth);
+  const total = widths.reduce((a, b) => a + b, 0) + 0.42 * (words.length - 1);
+  let lines;
+  if (total <= 3.3 || words.length === 1) lines = [words];
+  else {
+    let best = null;
+    for (let i = 1; i < words.length; i++) {
+      const a = widths.slice(0, i).reduce((x, y) => x + y, 0) + 0.42 * (i - 1);
+      const b = widths.slice(i).reduce((x, y) => x + y, 0) + 0.42 * (words.length - i - 1);
+      if (!best || Math.max(a, b) < best[0]) best = [Math.max(a, b), i];
+    }
+    lines = [words.slice(0, best[1]), words.slice(best[1])];
+  }
+  const lineWidths = lines.map(line =>
+    line.reduce((a, w) => a + wordWidth(w), 0) + 0.42 * (line.length - 1));
+  const sx = Math.min(980, 2550 / Math.max(...lineWidths));
+  const sy = sx * 0.92, lineGap = 1.62;
+  const totalH = 1 + lineGap * (lines.length - 1);
+  const strokes = [], extras = [];
+  lines.forEach((line, li) => {
+    let x = -lineWidths[li] / 2;
+    const yBase = -totalH / 2 + li * lineGap;
+    for (const word of line) {
+      const pts = [];
+      [...word].forEach((ch, ci) => {
+        const d = letterDef(ch);
+        if (!d) return;
+        if (ci) {  // entrada por la línea base
+          pts.push([(x - 0.12) * sx, (yBase + 1) * sy]);
+          pts.push([x * sx, (yBase + 1) * sy]);
+        }
+        for (const [px, py] of d.main) pts.push([(x + px) * sx, (yBase + py) * sy]);
+        if (d.main[d.main.length - 1][1] < 0.9)
+          pts.push([(x + d.w) * sx, (yBase + 1) * sy]);
+        for (const e of d.extras)
+          extras.push(e.map(([px, py]) => [(x + px) * sx, (yBase + py) * sy]));
+        x += d.w + tracking;
+      });
+      if (pts.length) strokes.push(pts);
+      x += 0.42 - tracking;
+    }
+  });
+  const all = strokes.concat(extras).flat();
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  return {
+    strokes: strokes.concat(extras), nMain: strokes.length,
+    bbox: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+    nameScale: sy / 850
+  };
+}
+
+/* ------------------------------------------------ trazado y cámara */
+function catmullRom(points, per = 10) {
+  const pts = [points[0], ...points, points[points.length - 1]];
+  const out = [];
+  for (let i = 1; i < pts.length - 2; i++) {
+    const [p0, p1, p2, p3] = pts.slice(i - 1, i + 3);
+    for (let j = 0; j < per; j++) {
+      const t = j / per, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map(k => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t +
+        (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
+        (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)));
+    }
+  }
+  out.push(points[points.length - 1].slice());
+  return out;
+}
+function smooth(arr, k) {
+  const pad = Math.floor(k / 2), out = new Array(arr.length);
+  for (let i = 0; i < arr.length; i++) {
+    let sum = 0;
+    for (let j = -pad; j <= pad; j++)
+      sum += arr[clamp(i + j, 0, arr.length - 1)];
+    out[i] = sum / k;
+  }
+  return out;
+}
+class Path {
+  constructor(worldPoints) {
+    const expanded = [];
+    for (let i = 0; i < worldPoints.length - 1; i++) {
+      const a = worldPoints[i], b = worldPoints[i + 1];
+      const seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (seg < 1e-6) continue;
+      const d = Math.min(85, seg * 0.35) / seg;
+      expanded.push(a, [a[0] + (b[0] - a[0]) * d, a[1] + (b[1] - a[1]) * d],
+                    [b[0] - (b[0] - a[0]) * d, b[1] - (b[1] - a[1]) * d]);
+    }
+    expanded.push(worldPoints[worldPoints.length - 1]);
+    const raw = catmullRom(expanded);
+    const cum = [0];
+    for (let i = 1; i < raw.length; i++)
+      cum.push(cum[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0],
+                                       raw[i][1] - raw[i - 1][1]));
+    this.length = cum[cum.length - 1];
+    this.s = []; this.pos = [];
+    let j = 0;
+    for (let s = 0; s < this.length; s += 5) {
+      while (j < cum.length - 2 && cum[j + 1] < s) j++;
+      const t = (s - cum[j]) / Math.max(1e-9, cum[j + 1] - cum[j]);
+      this.s.push(s);
+      this.pos.push([lerp(raw[j][0], raw[j + 1][0], t),
+                     lerp(raw[j][1], raw[j + 1][1], t)]);
+    }
+    this.tang = this.pos.map((p, i) => {
+      const a = this.pos[Math.max(0, i - 1)], b = this.pos[Math.min(this.pos.length - 1, i + 1)];
+      const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+      return [dx / n, dy / n];
+    });
+    let ang = this.tang.map(t => Math.atan2(t[1], t[0]));
+    for (let i = 1; i < ang.length; i++) {
+      while (ang[i] - ang[i - 1] > Math.PI) ang[i] -= 2 * Math.PI;
+      while (ang[i] - ang[i - 1] < -Math.PI) ang[i] += 2 * Math.PI;
+    }
+    this.heading = smooth(ang, 27);
+    const curv = ang.map((a, i) =>
+      (ang[Math.min(ang.length - 1, i + 1)] - ang[Math.max(0, i - 1)]) / 10);
+    this.curv = smooth(curv, 15);
+    const speed = this.curv.map(c => clamp(1.12 - Math.abs(c) * 72, 0.48, 1.12));
+    this.timeMap = [0];
+    for (let i = 1; i < speed.length; i++)
+      this.timeMap.push(this.timeMap[i - 1] + 5 / speed[i]);
+    const total = this.timeMap[this.timeMap.length - 1] || 1;
+    this.timeMap = this.timeMap.map(v => v / total);
+  }
+  at(s) {
+    s = clamp(s, 0, this.length);
+    let lo = 0, hi = this.s.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (this.s[mid] < s) lo = mid + 1; else hi = mid; }
+    const i = clamp(lo - 1, 0, this.s.length - 2);
+    const t = (s - this.s[i]) / 5;
+    const pos = [lerp(this.pos[i][0], this.pos[i + 1][0], t),
+                 lerp(this.pos[i][1], this.pos[i + 1][1], t)];
+    let tang = [lerp(this.tang[i][0], this.tang[i + 1][0], t),
+                lerp(this.tang[i][1], this.tang[i + 1][1], t)];
+    const n = Math.hypot(...tang) || 1; tang = tang.map(v => v / n);
+    return { pos, tang, curv: this.curv[i], heading: this.heading[i] };
+  }
+  sAt(u) {
+    u = clamp(u, 0, 1);
+    let lo = 0, hi = this.timeMap.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (this.timeMap[mid] < u) lo = mid + 1; else hi = mid; }
+    const i = clamp(lo - 1, 0, this.timeMap.length - 2);
+    const t = (u - this.timeMap[i]) / Math.max(1e-9, this.timeMap[i + 1] - this.timeMap[i]);
+    return lerp(this.s[i], this.s[i + 1], t);
+  }
+}
+class Cam {
+  constructor(pos, height, pitchDeg, heading, focal, bank = 0) {
+    Object.assign(this, { pos, height, heading, focal, bank });
+    this.pitch = pitchDeg * Math.PI / 180;
+    this.fwd = [Math.cos(heading), Math.sin(heading)];
+    this.right = [-this.fwd[1], this.fwd[0]];
+  }
+  project(p) {
+    const rel = [p[0] - this.pos[0], p[1] - this.pos[1]];
+    const u = rel[0] * this.right[0] + rel[1] * this.right[1];
+    const v = rel[0] * this.fwd[0] + rel[1] * this.fwd[1];
+    const depth = v * Math.cos(this.pitch) + this.height * Math.sin(this.pitch);
+    if (depth < 40) return null;
+    const up = v * Math.sin(this.pitch) - this.height * Math.cos(this.pitch);
+    const sy = H / 2 - this.focal * up / depth;
+    const sx = W / 2 + this.focal * u / depth + (sy - H / 2) * this.bank;
+    return [sx, sy, depth, this.focal / depth];
+  }
+  get horizonY() { return H / 2 - this.focal * Math.tan(this.pitch); }
+}
+
+function buildScene(name, surface, greeting) {
+  const { strokes, nMain, bbox, nameScale } = buildName(name);
+  const paths = strokes.map(p => new Path(p));
+  const camScale = clamp(nameScale, 0.5, 1);
+  const REVEAL_T = 3.4, HOLD_T = 2.3;
+  const segments = [];
+  const mainLen = paths.slice(0, nMain).reduce((a, p) => a + p.length, 0) || 1;
+  const mainBudget = clamp(mainLen / 700, 8, 15);
+  paths.forEach((p, i) => {
+    if (i) segments.push(["hop", 0.5, i]);
+    if (i < nMain) segments.push(["trace", Math.max(2.5, mainBudget * p.length / mainLen), i]);
+    else segments.push(["extra", clamp(p.length / 350, 0.35, 0.8), i]);
+  });
+  segments.push(["reveal", REVEAL_T, null], ["hold", HOLD_T, null]);
+  const duration = segments.reduce((a, s) => a + s[1], 0);
+  const bw = bbox[2] - bbox[0], bh = bbox[3] - bbox[1];
+  const finalFocal = 1050;
+  const finalHeight = clamp(finalFocal / Math.min(1060 / bw, 420 / bh), 1400, 4600);
+  const finalPos = [(bbox[0] + bbox[2]) / 2,
+                    (bbox[1] + bbox[3]) / 2 + 120 * finalHeight / 2750];
+  const rng = mulberry32(20261221);
+  const dense = paths.flatMap(p => p.pos);
+  const clearOfPath = (x, y, dist) =>
+    dense.every(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 > dist * dist);
+  const shoreRX = Math.max(1780, bw / 2 + 640), shoreRY = Math.max(1200, bh / 2 + 640);
+  const trees = [];
+  if (surface === "hielo") {
+    for (let i = 0; i < 240; i++) {
+      const ang = rng() * 2 * Math.PI, rr = 1.04 + rng() * 0.81;
+      trees.push([Math.cos(ang) * shoreRX * rr + (rng() - .5) * 180,
+                  Math.sin(ang) * shoreRY * rr + (rng() - .5) * 180,
+                  95 + rng() * 80, 36 + rng() * 24, rng()]);
+    }
+  } else {
+    let tries = 0;
+    while (trees.length < 190 && tries++ < 6000) {
+      const x = bbox[0] - 1500 + rng() * (bw + 3000);
+      const y = bbox[1] - 1300 + rng() * (bh + 2600);
+      const th = 88 + rng() * 77;
+      if (clearOfPath(x, y, 130 + th * 0.55))
+        trees.push([x, y, th, 34 + rng() * 24, rng()]);
+    }
+  }
+  const speckles = Array.from({ length: 1100 }, () =>
+    [-2800 + rng() * 5600, -2100 + rng() * 4200, 0.6 + rng()]);
+  const cracks = [];
+  if (surface === "hielo") for (let i = 0; i < 80; i++) {
+    let x = (rng() * 2 - 1) * shoreRX, y = (rng() * 2 - 1) * shoreRY;
+    if ((x / shoreRX) ** 2 + (y / shoreRY) ** 2 > 0.95) continue;
+    let ang = rng() * 2 * Math.PI;
+    const pts = [[x, y]];
+    const n = 3 + Math.floor(rng() * 5);
+    for (let k = 0; k < n; k++) {
+      ang += (rng() - .5) * 1.4;
+      const step = 70 + rng() * 150;
+      x += Math.cos(ang) * step; y += Math.sin(ang) * step;
+      pts.push([x, y]);
+    }
+    cracks.push(pts);
+  }
+  const drifts = [];
+  const nDrifts = surface === "hielo" ? 30 : 60;
+  while (drifts.length < nDrifts) {
+    const x = bbox[0] - 1400 + rng() * (bw + 2800);
+    const y = bbox[1] - 1200 + rng() * (bh + 2400);
+    if (clearOfPath(x, y, 110))
+      drifts.push([x, y, surface === "hielo" ? 38 + rng() * 54 : 45 + rng() * 70]);
+  }
+  const snowfall = Array.from({ length: 170 }, () =>
+    [rng() * W, rng() * H, 26 + rng() * 48, 1.1 + rng() * 1.9, rng() * 6.28]);
+  const mountains = [7, 13].map(seed => {
+    const r = mulberry32(seed), peaks = [];
+    let x = -100;
+    while (x < 2660) {
+      peaks.push([x, r()]); x += 150 + r() * 170;
+      peaks.push([x, r() * 0.3]); x += 90 + r() * 110;
+    }
+    return peaks;
+  });
+  return {
+    name, surface, greeting, paths, nMain, bbox, camScale, segments,
+    duration, revealStart: duration - REVEAL_T - HOLD_T, REVEAL_T, HOLD_T,
+    finalFocal, finalHeight, finalPos, trees, speckles, cracks, drifts,
+    snowfall, mountains,
+    sparklePts: paths.flatMap(p => p.pos.filter((_, i) => i % 26 === 0))
+  };
+}
+
+function chaseCam(scene, point, heading, lean) {
+  const fwd = [Math.cos(heading), Math.sin(heading)];
+  const right = [-fwd[1], fwd[0]];
+  const pos = [point[0] - fwd[0] * 345 * scene.camScale - right[0] * lean * 200,
+               point[1] - fwd[1] * 345 * scene.camScale - right[1] * lean * 200];
+  return new Cam(pos, 205 * scene.camScale, 16, heading, 800, lean * 0.16);
+}
+function stateAt(scene, t) {
+  const progress = scene.paths.map(() => 0);
+  let elapsed = 0;
+  for (const [kind, dur, idx] of scene.segments) {
+    if (t < elapsed + dur || kind === "hold") {
+      const u = clamp((t - elapsed) / dur, 0, 1);
+      if (kind === "trace" || kind === "extra") {
+        for (let j = 0; j < idx; j++) progress[j] = scene.paths[j].length;
+        const s = scene.paths[idx].sAt(u);
+        progress[idx] = s;
+        const st = scene.paths[idx].at(s);
+        const heading = scene.paths[idx].at(Math.min(scene.paths[idx].length, s + 55)).heading;
+        const lean = clamp(st.curv * 34, -0.30, 0.30);
+        return { pos: st.pos, heading, lean, curv: st.curv,
+                 cam: chaseCam(scene, st.pos, heading, lean),
+                 progress, phase: kind, air: 0 };
+      }
+      if (kind === "hop") {
+        for (let j = 0; j < idx; j++) progress[j] = scene.paths[j].length;
+        const a = scene.paths[idx - 1].pos.at(-1), b = scene.paths[idx].pos[0];
+        const ha = scene.paths[idx - 1].at(scene.paths[idx - 1].length).heading;
+        const tb = scene.paths[idx].tang[0];
+        const hb = Math.atan2(tb[1], tb[0]);
+        const e = easeIO(u), air = Math.sin(Math.PI * u);
+        const pos = [lerp(a[0], b[0], e), lerp(a[1], b[1], e)];
+        const heading = lerpAngle(ha, hb, e);
+        const cam = chaseCam(scene, pos, heading, 0);
+        cam.height += air * 46 * scene.camScale;
+        return { pos, heading, lean: 0, curv: 0, cam, progress, phase: "jump", air };
+      }
+      scene.paths.forEach((p, i) => progress[i] = p.length);
+      const last = scene.paths.at(-1);
+      const end = last.at(last.length), north = -Math.PI / 2;
+      if (kind === "reveal") {
+        const startCam = chaseCam(scene, end.pos, end.heading, 0);
+        const e = easeIO(u);
+        const pos = [lerp(startCam.pos[0], scene.finalPos[0], e),
+                     lerp(startCam.pos[1], scene.finalPos[1], e)];
+        const cam = new Cam(pos,
+          lerp(startCam.height, scene.finalHeight, e), lerp(16, 88, e),
+          lerpAngle(end.heading, north, e), lerp(800, scene.finalFocal, e));
+        return { pos: end.pos, heading: end.heading, lean: 0, curv: 0,
+                 cam, progress, phase: "reveal", air: 0 };
+      }
+      const cam = new Cam(scene.finalPos, scene.finalHeight, 88, north, scene.finalFocal);
+      return { pos: end.pos, heading: end.heading, lean: 0, curv: 0,
+               cam, progress, phase: "hold", air: 0 };
+    }
+    elapsed += dur;
+  }
+}
+
+/* ------------------------------------------------ dibujo */
+function poly(ctx, pts, fill) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+}
+function strokeLine(ctx, pts, style, width) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = style; ctx.lineWidth = Math.max(1, width);
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+}
+function ellipse(ctx, cx, cy, rx, ry, fill) {
+  ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(.1, rx), Math.max(.1, ry), 0, 0, 2 * Math.PI);
+  ctx.fillStyle = fill; ctx.fill();
+}
+
+function drawTrail(ctx, scene, cam, path, sMax, reveal) {
+  if (sMax <= 0) return;
+  const fogBase = scene.surface === "hielo" ? [196, 222, 242] : [214, 228, 244];
+  const style = scene.surface === "hielo"
+    ? { underW: 11 + 18 * reveal, under: [126, 184, 228], sides: [-4, 4],
+        trackW: 3.6 + 6 * reveal, outer: [255, 255, 255], inner: [66, 132, 198] }
+    : { underW: 19 + 10 * reveal, under: [152, 192, 230], sides: [-13, 13],
+        trackW: 5.2 + 3 * reveal, outer: [108, 154, 204], inner: [228, 241, 251] };
+  for (let i = 0; i < sMax / 5; i += 3) {
+    const j = Math.min(i + 3, path.pos.length - 1);
+    const a = path.pos[i], b = path.pos[j];
+    const pa = cam.project(a), pb = cam.project(b);
+    if (!pa || !pb) continue;
+    const depth = (pa[2] + pb[2]) / 2;
+    const fog = reveal > 0.4 ? 0 : clamp((depth - 1050) / 950, 0, 1);
+    if (fog >= 1) continue;
+    const scale = cam.focal / depth;
+    const w = clamp(style.underW * scale, 1.6, 30);
+    strokeLine(ctx, [pa, pb], lerpColor(style.under, fogBase, fog), w);
+    ellipse(ctx, pa[0], pa[1], w / 2, w / 2, lerpColor(style.under, fogBase, fog));
+    const na = [-path.tang[i][1], path.tang[i][0]];
+    const nb = [-path.tang[j][1], path.tang[j][0]];
+    for (const side of style.sides) {
+      const qa = cam.project([a[0] + na[0] * side, a[1] + na[1] * side]);
+      const qb = cam.project([b[0] + nb[0] * side, b[1] + nb[1] * side]);
+      if (!qa || !qb) continue;
+      const wt = clamp(style.trackW * scale, 1, 11);
+      strokeLine(ctx, [qa, qb], lerpColor(style.outer, fogBase, fog), wt);
+      if (wt >= 3)
+        strokeLine(ctx, [qa, qb], lerpColor(style.inner, fogBase, fog), Math.max(1, wt / 2));
+    }
+  }
+}
+
+function drawTrees(ctx, scene, cam, reveal) {
+  const pitchDeg = cam.pitch * 180 / Math.PI;
+  const billboard = clamp((64 - pitchDeg) / 26, 0, 1);
+  const canopy = clamp((pitchDeg - 38) / 26, 0, 1);
+  const fogCol = scene.surface === "hielo" ? [196, 222, 242] : [214, 228, 244];
+  const items = [];
+  for (const [x, y, h, r, rnd] of scene.trees) {
+    const pr = cam.project([x, y]);
+    if (pr && pr[0] > -260 && pr[0] < W + 260 && pr[1] > -320 && pr[1] < H + 160)
+      items.push([pr[2], h, r, rnd, pr]);
+  }
+  items.sort((a, b) => b[0] - a[0]);
+  for (const [depth, h, r, rnd, pr] of items) {
+    const [sx, sy, , scale] = pr;
+    const fog = reveal > 0.4 ? 0 : clamp((depth - 1300) / 1100, 0, 1);
+    if (fog >= 1) continue;
+    if (canopy > 0) {
+      const cr = r * scale * 0.74;
+      if (cr > 1.2) {
+        ellipse(ctx, sx, sy, cr, cr,
+          lerpColor([30, 74, 58], fogCol, Math.max(fog, 1 - canopy)));
+        ellipse(ctx, sx, sy, cr * .38, cr * .38,
+          lerpColor([52, 108, 80], fogCol, Math.max(fog, 1 - canopy)));
+        ellipse(ctx, sx - cr * .2, sy - cr * .2, cr * .16, cr * .16,
+          lerpColor([238, 245, 252], fogCol, Math.max(fog, 1 - canopy)));
+      }
+    }
+    if (billboard > 0) {
+      const th = h * scale * billboard, tw = r * scale;
+      if (th < 3) continue;
+      const trunkH = th * 0.16;
+      const dark = lerpColor([26, 66, 52], fogCol, fog);
+      const mid = lerpColor([36, 88, 66], fogCol, fog);
+      const light = lerpColor([52, 116, 84], fogCol, fog);
+      ctx.fillStyle = lerpColor([92, 64, 44], fogCol, fog);
+      ctx.fillRect(sx - tw * .07, sy - trunkH, tw * .14, trunkH);
+      const tiers = [[0.16, 1.0, dark], [0.42, 0.78, mid], [0.66, 0.54, light]];
+      for (const [baseF, widthF, col] of tiers) {
+        const baseY = sy - trunkH - th * baseF * 0.72;
+        const apexY = baseY - th * 0.46;
+        poly(ctx, [[sx - tw * widthF, baseY], [sx + tw * widthF, baseY],
+                   [sx, apexY]], col);
+      }
+      if (rnd > 0.55)
+        poly(ctx, [[sx - tw * .16, sy - trunkH - th * .82],
+                   [sx + tw * .16, sy - trunkH - th * .82],
+                   [sx, sy - trunkH - th * .97]],
+             lerpColor([240, 246, 252], fogCol, fog));
+    }
+  }
+}
+
+/* Figura en un lienzo aparte para poder inclinarla y reflejarla. */
+function figureLayer(scene, heightPx, lean, t, air) {
+  const layer = document.createElement("canvas");
+  layer.width = 460; layer.height = 440;
+  const ctx = layer.getContext("2d");
+  const ox = 230, oy = 392, s = heightPx / 196;
+  const P = (x, y) => [ox + x * s, oy + y * s];
+  const pol = (pts, fill) => poly(ctx, pts.map(p => P(...p)), fill);
+  const lin = (pts, fill, w) => strokeLine(ctx, pts.map(p => P(...p)), fill, w * s);
+  const ell = (x, y, r, fill) => { const [cx, cy] = P(x, y); ellipse(ctx, cx, cy, r * s, r * s, fill); };
+  if (scene.surface === "hielo") {
+    const sway = Math.sin(t * 1.9), glide = Math.sin(t * 3.8) * 2.2;
+    const Pg = (x, y) => P(x, y + glide);
+    const polg = (pts, fill) => poly(ctx, pts.map(p => Pg(...p)), fill);
+    const ling = (pts, fill, w) => strokeLine(ctx, pts.map(p => Pg(...p)), fill, w * s);
+    const skin = "rgb(238,196,168)", dress = "rgb(150,30,52)",
+          dressDark = "rgb(118,20,42)", white = "rgb(246,248,250)",
+          blade = "rgb(176,190,204)", gold = "rgb(240,196,84)",
+          hair = "rgb(74,46,32)";
+    const side = sway >= 0 ? 1 : -1, ext = Math.abs(sway);
+    const foot = [side * (34 + 52 * ext), -58 - 46 * ext];
+    ling([[side * 10, -92], [side * 30, -76 - 18 * ext], foot], skin, 13);
+    polg([[foot[0] - 4, foot[1] - 10], [foot[0] + 12, foot[1] - 12],
+          [foot[0] + 14, foot[1]], [foot[0] - 2, foot[1] + 2]], white);
+    ling([[foot[0] - 6, foot[1] + 5], [foot[0] + 17, foot[1] + 3]], blade, 2.6);
+    ling([[-side * 9, -92], [-side * 13, -48], [-side * 12, -14]], skin, 14);
+    const bx = -side * 12;
+    polg([[bx - 11, -16], [bx + 11, -16], [bx + 13, -2], [bx - 9, -2]], white);
+    ling([[bx - 15, 3], [bx + 17, 3]], blade, 3);
+    const wave = Math.sin(t * 6.2) * 5;
+    polg([[-17, -118], [17, -118], [44, -82 + wave], [30, -76 - wave],
+          [12, -84 + wave], [-6, -76 - wave], [-26, -84 + wave],
+          [-44, -80 - wave]], dressDark);
+    polg([[-19, -116], [19, -116], [15, -152], [-15, -152]], dress);
+    ling([[-15, -150], [15, -150]], "rgb(246,240,236)", 4);
+    const up = Math.min(1, Math.abs(lean) / 0.22);
+    const armSide = lean >= 0 ? 1 : -1;
+    for (const sd of [-1, 1]) {
+      const lift = sd === armSide ? up * 34 : up * 8;
+      const elbow = [sd * 42, -132 - lift * .5 + sway * sd * 5];
+      const hand = [sd * 66, -116 - lift - sway * sd * 7];
+      ling([[sd * 15, -146], elbow, hand], skin, 10);
+      const [hx, hy] = Pg(...hand);
+      ellipse(ctx, hx, hy, 6 * s, 6 * s, "rgb(246,240,236)");
+    }
+    const wave2 = Math.sin(t * 7.3) * 6;
+    polg([[-12, -154], [12, -154], [10, -144], [-10, -144]], gold);
+    polg([[6, -150], [30 + wave2, -138], [40 + wave2, -116], [12, -128]], gold);
+    ell(0, -168 + glide, 18, hair);
+    ell(0, -188 + glide, 9, hair);
+    ell(0, -188 + glide, 3.6, gold);
+  } else {
+    const ski = "rgb(44,74,120)", gold = "rgb(240,196,84)";
+    pol([[-42, 34], [-24, 34], [-14, -104], [-24, -108]], ski);
+    pol([[24, 34], [42, 34], [24, -108], [14, -104]], ski);
+    lin([[-33, 32], [-19, -105]], gold, 3);
+    lin([[33, 32], [19, -105]], gold, 3);
+    pol([[-38, 2], [-22, 2], [-24, -20], [-36, -20]], "rgb(40,42,52)");
+    pol([[22, 2], [38, 2], [36, -20], [24, -20]], "rgb(40,42,52)");
+    pol([[-36, -18], [-20, -18], [-14, -74], [-30, -78]], "rgb(52,58,92)");
+    pol([[20, -18], [36, -18], [30, -78], [14, -74]], "rgb(52,58,92)");
+    lin([[-52, -104], [-64, -4]], "rgb(70,76,90)", 3.4);
+    lin([[52, -104], [64, -4]], "rgb(70,76,90)", 3.4);
+    lin([[-30, -128], [-52, -104]], "rgb(178,38,44)", 15);
+    lin([[30, -128], [52, -104]], "rgb(178,38,44)", 15);
+    pol([[-34, -72], [34, -72], [30, -140], [-30, -140]], "rgb(196,44,48)");
+    pol([[-34, -72], [34, -72], [33, -92], [-33, -92]], "rgb(164,32,40)");
+    lin([[0, -140], [0, -76]], "rgb(150,28,36)", 3);
+    const wave = Math.sin(t * 7) * 7;
+    pol([[-16, -142], [16, -142], [13, -128], [-13, -128]], gold);
+    pol([[2, -132], [15, -130], [19 + wave, -96], [7 + wave, -94]], gold);
+    ell(0, -158, 21, "rgb(94,58,40)");
+    const [hx, hy] = P(0, -158), hr = 21 * s;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy - hr * .25, hr * 1.06, hr, 0, Math.PI, 2 * Math.PI);
+    ctx.closePath(); ctx.fillStyle = "rgb(38,84,110)"; ctx.fill();
+    ctx.fillStyle = "rgb(240,244,248)";
+    ctx.fillRect(hx - hr * 1.06, hy - hr * .34, hr * 2.12, hr * .26);
+    ell(0, -186, 8, "rgb(240,244,248)");
+  }
+  return { layer, ox, oy };
+}
+
+function drawFigure(ctx, scene, cx, baseY, heightPx, lean, t, air) {
+  if (heightPx < 14) {
+    ellipse(ctx, cx, baseY, Math.max(2, heightPx * .16),
+            Math.max(2, heightPx * .16),
+            scene.surface === "hielo" ? "rgb(150,30,52)" : "rgb(196,44,48)");
+    return;
+  }
+  let { layer, ox, oy } = figureLayer(scene, heightPx, lean, t, air);
+  if (lean || air > 0) {
+    const rotated = document.createElement("canvas");
+    rotated.width = layer.width; rotated.height = layer.height;
+    const rctx = rotated.getContext("2d");
+    rctx.translate(ox, oy);
+    rctx.rotate(lean * (scene.surface === "hielo" ? 0.85 : 1));
+    if (air > 0 && scene.surface === "hielo")
+      rctx.scale(Math.max(0.16, Math.abs(Math.cos(air * Math.PI))), 1);
+    rctx.translate(-ox, -oy);
+    rctx.drawImage(layer, 0, 0);
+    layer = rotated;
+  }
+  if (scene.surface === "hielo") {
+    ctx.save();
+    ctx.globalAlpha = 0.44;
+    ctx.translate(cx - ox, baseY + 4 + layer.height * 0.62);
+    ctx.scale(1, -0.62);
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  }
+  ctx.drawImage(layer, cx - ox, baseY - oy);
+}
+
+function renderFrame(ctx, scene, t) {
+  const st = stateAt(scene, t);
+  const { cam, phase, air, lean, heading, pos, progress } = st;
+  let reveal = 0;
+  if (phase === "reveal") reveal = easeIO((t - scene.revealStart) / scene.REVEAL_T);
+  else if (phase === "hold") reveal = 1;
+  const ground = ctx.createLinearGradient(0, 0, 0, H);
+  if (scene.surface === "hielo") {
+    ground.addColorStop(0, "rgb(158,198,232)");
+    ground.addColorStop(1, "rgb(204,231,248)");
+  } else {
+    ground.addColorStop(0, "rgb(206,224,242)");
+    ground.addColorStop(1, "rgb(248,251,255)");
+  }
+  ctx.fillStyle = ground; ctx.fillRect(0, 0, W, H);
+  const hy = cam.horizonY;
+  if (hy > 0) {
+    const sky = ctx.createLinearGradient(0, 0, 0, Math.max(1, hy));
+    sky.addColorStop(0, "rgb(52,82,132)");
+    sky.addColorStop(1, "rgb(246,198,164)");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hy);
+    const sunX = ((W * 0.72 - heading * 180 / Math.PI * 3.2) % (W + 400) + W + 400) % (W + 400) - 200;
+    for (const [r, a] of [[150, .13], [92, .2], [46, .35]])
+      ellipse(ctx, sunX, hy - 120, r, r, `rgba(255,206,150,${a})`);
+    ellipse(ctx, sunX, hy - 120, 30, 30, "rgb(255,226,182)");
+    const shift = ((-heading * 180 / Math.PI * 4.5) % 2560 + 2560) % 2560;
+    scene.mountains.forEach((peaks, layerI) => {
+      const base = hy - (layerI ? 0 : 15);
+      const amp = layerI ? 165 : 235;
+      ctx.fillStyle = layerI ? "rgb(64,86,124)" : "rgb(96,116,154)";
+      for (const off of [shift - 2560, shift]) {
+        ctx.beginPath();
+        peaks.forEach(([x, f], i) => {
+          const px = x + off, py = base - (10 + f * amp);
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        });
+        ctx.lineTo(off + 2660, hy + 20); ctx.lineTo(off - 100, hy + 20);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(238,244,252,.92)";
+        peaks.forEach(([x, f], i) => {
+          if (i % 2) return;
+          const px = x + off, py = base - (10 + f * amp);
+          poly(ctx, [[px - 34, py + 30], [px, py], [px + 34, py + 30],
+                     [px + 12, py + 22], [px, py + 32], [px - 14, py + 20]],
+               "rgba(238,244,252,.92)");
+        });
+        ctx.fillStyle = layerI ? "rgb(64,86,124)" : "rgb(96,116,154)";
+      }
+    });
+    const fog = ctx.createLinearGradient(0, hy - 65, 0, hy + 65);
+    fog.addColorStop(0, "rgba(222,233,246,0)");
+    fog.addColorStop(.5, "rgba(222,233,246,.59)");
+    fog.addColorStop(1, "rgba(222,233,246,0)");
+    ctx.fillStyle = fog; ctx.fillRect(0, hy - 65, W, 130);
+  }
+  for (const [x, y, r0] of scene.speckles) {
+    const pr = cam.project([x, y]);
+    if (!pr || pr[0] < -10 || pr[0] > W + 10 || pr[1] < -10 || pr[1] > H + 10) continue;
+    if (reveal < 0.4 && pr[2] > 2000) continue;
+    const r = clamp(r0 * 3.4 * pr[3], 0.7, 4.2);
+    ellipse(ctx, pr[0], pr[1], r, r * .55,
+            r0 > 1.05 ? "rgb(255,255,255)" : "rgb(196,216,236)");
+  }
+  ctx.strokeStyle = "rgb(236,246,252)"; ctx.lineCap = "round";
+  for (const pts of scene.cracks) {
+    const proj = pts.map(p => cam.project(p));
+    for (let i = 0; i < proj.length - 1; i++) {
+      const a = proj[i], b = proj[i + 1];
+      if (a && b && a[2] < 2400 && b[2] < 2400)
+        strokeLine(ctx, [a, b], "rgb(236,246,252)", Math.max(1, 2.2 * a[3]));
+    }
+  }
+  for (const [x, y, r0] of scene.drifts) {
+    const pr = cam.project([x, y]);
+    if (!pr || pr[0] < -300 || pr[0] > W + 300 || pr[1] < -80 || pr[1] > H + 80) continue;
+    if (reveal < 0.4 && pr[2] > 2200) continue;
+    const rw = r0 * pr[3], rh = rw * (0.16 + 0.34 * reveal);
+    ellipse(ctx, pr[0], pr[1], rw, rh,
+      scene.surface === "hielo" ? "rgb(233,244,251)"
+        : lerpColor([224, 238, 250], [234, 244, 252], reveal));
+  }
+  scene.paths.forEach((p, i) => drawTrail(ctx, scene, cam, p, progress[i], reveal));
+  drawTrees(ctx, scene, cam, reveal);
+  if (reveal > 0.25) {
+    const a = Math.min(1, (reveal - 0.25) / 0.5);
+    scene.sparklePts.forEach((p, i) => {
+      const pr = cam.project(p);
+      if (!pr) return;
+      const r = 3.1 * (0.6 + 0.4 * Math.sin(t * 4.2 + i * 1.9)) * a;
+      ellipse(ctx, pr[0], pr[1], r, r, "rgb(244,196,92)");
+    });
+  }
+  const pr = cam.project(pos);
+  if (pr) {
+    const [sx, sy, depth, scale] = pr;
+    const heightPx = ["trace", "jump", "extra"].includes(phase)
+      ? 196 * (760 / Math.max(depth, 1)) * (cam.focal / 760)
+      : 196 * scale * 0.62;
+    const sw = heightPx * 0.24;
+    ellipse(ctx, sx, sy + 6, sw, sw * .16,
+      scene.surface === "hielo" ? "rgb(172,206,233)" : "rgb(188,212,238)");
+    if (["trace", "extra"].includes(phase) && Math.abs(lean) > 0.04) {
+      const rng = mulberry32(Math.floor(t * 30) + 1);
+      const side = lean > 0 ? 1 : -1;
+      for (let i = 0; i < 22; i++) {
+        const px = sx + side * (14 + rng() * 60) * heightPx / 196;
+        const py = sy - rng() * 42 * heightPx / 196;
+        const r = 1.6 + rng() * 3;
+        ellipse(ctx, px, py, r, r, "rgb(252,254,255)");
+      }
+    }
+    drawFigure(ctx, scene, sx, sy - air * 74, heightPx, lean, t, air);
+  }
+  for (const [x, y, vy, r, ph] of scene.snowfall) {
+    const sx = (x + Math.sin(t * 0.8 + ph) * 18) % W;
+    const sy = (y + vy * t) % H;
+    ellipse(ctx, sx, sy, r, r, "rgba(255,255,255,.59)");
+  }
+  let greetA = 0;
+  if (phase === "reveal") greetA = clamp((reveal - 0.72) / 0.28, 0, 1);
+  else if (phase === "hold") greetA = 1;
+  if (greetA > 0 && scene.greeting) {
+    ctx.save();
+    ctx.globalAlpha = greetA;
+    let size = 56;
+    ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`;
+    const tw = ctx.measureText(scene.greeting).width;
+    if (tw > 1120) {
+      size = Math.max(24, Math.floor(56 * 1120 / tw));
+      ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`;
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    ctx.fillText(scene.greeting, W / 2 + 2, H * 0.845 + 2);
+    ctx.fillStyle = "rgb(163,22,33)";
+    ctx.fillText(scene.greeting, W / 2, H * 0.845);
+    ctx.restore();
+  }
+  return st;
+}
+
+/* ------------------------------------------------ audio (WebAudio) */
+function startAudio(scene, streamDest) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  const ctx = new AC();
+  const master = ctx.createGain(); master.gain.value = 0.9;
+  master.connect(ctx.destination);
+  if (streamDest) master.connect(streamDest);
+  const t0 = ctx.currentTime + 0.05;
+  // viento / raspado: ruido filtrado
+  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = noiseBuf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const noise = ctx.createBufferSource();
+  noise.buffer = noiseBuf; noise.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = scene.surface === "hielo" ? "bandpass" : "lowpass";
+  filter.frequency.value = scene.surface === "hielo" ? 2600 : 420;
+  const noiseGain = ctx.createGain(); noiseGain.gain.value = 0;
+  noise.connect(filter).connect(noiseGain).connect(master);
+  noise.start(t0);
+  const windLevel = scene.surface === "hielo" ? 0.012 : 0.05;
+  noiseGain.gain.setValueAtTime(0, t0);
+  noiseGain.gain.linearRampToValueAtTime(windLevel, t0 + 1.2);
+  noiseGain.gain.setValueAtTime(windLevel, t0 + Math.max(1.2, scene.revealStart - 0.8));
+  noiseGain.gain.linearRampToValueAtTime(0, t0 + scene.revealStart + 1.6);
+  // cajita de música: Jingle Bells
+  const E = 64, G = 67, C = 60, D = 62, F = 65;
+  const notes = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
+                 [F,1],[F,1],[F,1],[F,1],[F,1],[E,1],[E,1],[E,1],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2]];
+  const beat = clamp((scene.revealStart - 0.6) / 32, 0.34, 0.52);
+  let nt = t0 + 0.6;
+  const tone = (midi, when, dur, vol, decay) => {
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    [[1, 1], [2, .35], [3, .12]].forEach(([mult, amp]) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq * mult;
+      g.gain.setValueAtTime(vol * amp, when);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(g).connect(master);
+      osc.start(when); osc.stop(when + dur + 0.05);
+    });
+  };
+  for (const [midi, beats] of notes) { tone(midi, nt, 1.5, 0.16); nt += beats * beat; }
+  [60, 64, 67, 72].forEach(midi =>
+    tone(midi, t0 + scene.duration - scene.HOLD_T + 0.1, 2.8, 0.06));
+  return {
+    ctx, noiseGain,
+    setScrape(level) {
+      if (scene.surface !== "hielo") return;
+      noiseGain.gain.setTargetAtTime(0.012 + level * 0.05, ctx.currentTime, 0.08);
+    },
+    stop() { try { noise.stop(); ctx.close(); } catch (e) {} }
+  };
+}
+
+/* ------------------------------------------------ interfaz y grabación */
+const $ = id => document.getElementById(id);
+let scene = null, playing = null;
+
+function currentScene() {
+  const name = $("nombre").value.trim() || "Lucía";
+  const surface = document.querySelector("input[name=superficie]:checked").value;
+  const greeting = $("saludo").value.trim() || `¡Feliz Navidad, ${name}!`;
+  return buildScene(name, surface, greeting);
+}
+function poster() {
+  scene = currentScene();
+  renderFrame($("lienzo").getContext("2d"), scene, scene.duration - 0.4);
+  $("duracion").textContent =
+    `Duración aproximada: ${scene.duration.toFixed(1).replace(".", ",")} s · 1280×720`;
+}
+function slugify(name) {
+  return name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "nombre";
+}
+function pickMime() {
+  const candidates = [
+    "video/mp4;codecs=avc1.640028,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+  if (!window.MediaRecorder) return null;
+  return candidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+}
+
+async function play(record) {
+  if (playing) return;
+  scene = currentScene();
+  const canvas = $("lienzo"), ctx = canvas.getContext("2d");
+  const status = $("estado"), bar = $("progreso");
+  $("descargar").hidden = true;
+  $("resultado").hidden = true;
+  let recorder = null, chunks = [], audio = null, streamDest = null;
+  if (record) {
+    if (!canvas.captureStream || !window.MediaRecorder) {
+      status.textContent = "Este navegador no permite grabar el lienzo. Prueba con Chrome, Edge o Safari recientes.";
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      const probe = new AC();
+      streamDest = probe.createMediaStreamDestination();
+      await probe.close();
+    }
+  }
+  audio = startAudio(scene, streamDest);
+  if (record) {
+    const tracks = [...canvas.captureStream(30).getVideoTracks()];
+    if (streamDest) tracks.push(...streamDest.stream.getAudioTracks());
+    const mime = pickMime();
+    recorder = new MediaRecorder(new MediaStream(tracks),
+      mime ? { mimeType: mime, videoBitsPerSecond: 6_000_000 } : undefined);
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    recorder.start(250);
+  }
+  status.textContent = record ? "Grabando en tu navegador…" : "Vista previa…";
+  $("ver").disabled = $("grabar").disabled = true;
+  $("cancelar").hidden = false;
+  const start = performance.now();
+  await new Promise(resolve => {
+    playing = { cancel: false, resolve };
+    const frame = now => {
+      const t = (now - start) / 1000;
+      if (playing.cancel || t >= scene.duration) {
+        renderFrame(ctx, scene, Math.min(t, scene.duration - 0.01));
+        bar.value = playing.cancel ? 0 : 1;
+        resolve();
+        return;
+      }
+      const st = renderFrame(ctx, scene, t);
+      if (audio) audio.setScrape(clamp(Math.abs(st.curv) * 170, 0, 1));
+      bar.value = t / scene.duration;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  const cancelled = playing.cancel;
+  playing = null;
+  if (audio) audio.stop();
+  $("ver").disabled = $("grabar").disabled = false;
+  $("cancelar").hidden = true;
+  if (cancelled) {
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    status.textContent = "Cancelado.";
+    poster();
+    return;
+  }
+  if (record && recorder) {
+    const blob = await new Promise(res => {
+      recorder.onstop = () => res(new Blob(chunks, { type: recorder.mimeType }));
+      recorder.stop();
+    });
+    const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+    const url = URL.createObjectURL(blob);
+    const fileName = `felicitacion-${slugify(scene.name)}-${scene.surface}.${ext}`;
+    const link = $("descargar");
+    link.href = url; link.download = fileName; link.hidden = false;
+    link.textContent = `Descargar ${fileName} (${(blob.size / 1048576).toFixed(1).replace(".", ",")} MB)`;
+    const video = $("resultado");
+    video.src = url; video.hidden = false;
+    const share = $("compartir");
+    const file = new File([blob], fileName, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      share.hidden = false;
+      share.onclick = () => navigator.share({ files: [file],
+        title: "Felicitación navideña" }).catch(() => {});
+    } else share.hidden = true;
+    status.textContent = ext === "mp4"
+      ? "Vídeo listo. Se ha generado entero en tu navegador."
+      : "Vídeo listo en WebM (tu navegador no graba MP4). Para WhatsApp, Chrome o Safari recientes dan MP4.";
+  } else {
+    status.textContent = "Vista previa terminada. Si te gusta, grábalo para descargarlo.";
+  }
+}
+
+/* Publicidad: rellena tu ID de editor de AdSense (ca-pub-...) cuando
+   el sitio esté aprobado. AdMob es para apps; en web se usa AdSense.
+   Con el ID puesto se carga el código de AdSense con la API H5
+   (adBreak) y el banner deja de ser un hueco. */
+const ADSENSE_CLIENT = "";
+const ADSENSE_SLOT_BANNER = "";
+function initAds() {
+  if (!ADSENSE_CLIENT) return;
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_CLIENT;
+  script.crossOrigin = "anonymous";
+  document.head.appendChild(script);
+  window.adsbygoogle = window.adsbygoogle || [];
+  window.adBreak = window.adConfig = o => window.adsbygoogle.push(o);
+  if (ADSENSE_SLOT_BANNER) {
+    const box = $("anuncio-banner");
+    box.textContent = "";
+    box.style.border = "0";
+    const ins = document.createElement("ins");
+    ins.className = "adsbygoogle";
+    ins.style.display = "block";
+    ins.dataset.adClient = ADSENSE_CLIENT;
+    ins.dataset.adSlot = ADSENSE_SLOT_BANNER;
+    ins.dataset.adFormat = "auto";
+    ins.dataset.fullWidthResponsive = "true";
+    box.appendChild(ins);
+    window.adsbygoogle.push({});
+  }
+}
+function shareLink() {
+  const name = $("nombre").value.trim() || "Lucía";
+  const surface = document.querySelector("input[name=superficie]:checked").value;
+  const greeting = $("saludo").value.trim();
+  const params = new URLSearchParams({ nombre: name, superficie: surface });
+  if (greeting) params.set("saludo", greeting);
+  const base = location.origin === "null" || location.protocol === "file:"
+    ? "https://deaguinaga.es/" : location.origin + location.pathname;
+  return base + "?" + params.toString();
+}
+function refreshShare() {
+  const link = shareLink();
+  $("enlace").value = link;
+  const text = encodeURIComponent("Te he preparado una felicitación navideña: " + link);
+  $("whatsapp").href = "https://wa.me/?text=" + text;
+  $("telegram").href = "https://t.me/share/url?url=" +
+    encodeURIComponent(link) + "&text=" +
+    encodeURIComponent("Te he preparado una felicitación navideña");
+}
+function init() {
+  initAds();
+  const params = new URLSearchParams(location.search);
+  const isRecipient = params.has("nombre");
+  if (isRecipient) {
+    $("nombre").value = params.get("nombre").slice(0, 28);
+    const surface = params.get("superficie");
+    if (surface === "hielo" || surface === "nieve")
+      document.querySelector(`input[name=superficie][value=${surface}]`).checked = true;
+    if (params.get("saludo")) $("saludo").value = params.get("saludo").slice(0, 60);
+    $("destinatario").hidden = false;
+  }
+  ["nombre", "saludo"].forEach(id =>
+    $(id).addEventListener("input", () => { poster(); refreshShare(); }));
+  document.querySelectorAll("input[name=superficie]")
+    .forEach(r => r.addEventListener("change", () => { poster(); refreshShare(); }));
+  $("copiar").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(shareLink());
+      $("estado").textContent = "Enlace copiado. Pégalo donde quieras.";
+    } catch (e) {
+      $("enlace").select();
+      document.execCommand("copy");
+      $("estado").textContent = "Enlace copiado. Pégalo donde quieras.";
+    }
+  });
+  $("ver-destinatario").addEventListener("click", () => play(false));
+  $("crear-mia").addEventListener("click", () => {
+    $("destinatario").hidden = true;
+    history.replaceState(null, "", location.pathname);
+    $("nombre").focus(); $("nombre").select();
+  });
+  $("ver").addEventListener("click", () => play(false));
+  $("grabar").addEventListener("click", async () => {
+    if ($("anuncio").checked) {
+      const modal = $("modal-anuncio");
+      modal.hidden = false;
+      let left = 5;
+      $("cuenta").textContent = left;
+      await new Promise(res => {
+        const iv = setInterval(() => {
+          $("cuenta").textContent = --left;
+          if (left <= 0) { clearInterval(iv); res(); }
+        }, 1000);
+      });
+      modal.hidden = true;
+    }
+    play(true);
+  });
+  $("cancelar").addEventListener("click", () => { if (playing) playing.cancel = true; });
+  poster();
+  refreshShare();
+}
+if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
+if (typeof module !== "undefined")
+  module.exports = { buildName, buildScene, stateAt, Path, renderFrame };
+
+</script>
+</body>
+</html>
