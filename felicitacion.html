@@ -696,9 +696,9 @@ function drawTrees(ctx, scene, cam, reveal) {
 /* Figura en un lienzo aparte para poder inclinarla y reflejarla. */
 function figureLayer(scene, heightPx, lean, t, air) {
   const layer = document.createElement("canvas");
-  layer.width = 460; layer.height = 440;
+  layer.width = 760; layer.height = 760;
   const ctx = layer.getContext("2d");
-  const ox = 230, oy = 392, s = heightPx / 196;
+  const ox = 380, oy = 640, s = heightPx / 196;
   const P = (x, y) => [ox + x * s, oy + y * s];
   const pol = (pts, fill) => poly(ctx, pts.map(p => P(...p)), fill);
   const lin = (pts, fill, w) => strokeLine(ctx, pts.map(p => P(...p)), fill, w * s);
@@ -799,7 +799,7 @@ function drawFigure(ctx, scene, cx, baseY, heightPx, lean, t, air) {
   if (scene.surface === "hielo") {
     ctx.save();
     ctx.globalAlpha = 0.44;
-    ctx.translate(cx - ox, baseY + 4 + layer.height * 0.62);
+    ctx.translate(cx - ox, baseY + 4 + oy * 0.62);
     ctx.scale(1, -0.62);
     ctx.drawImage(layer, 0, 0);
     ctx.restore();
