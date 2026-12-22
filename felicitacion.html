@@ -219,7 +219,17 @@
 /* Felicitación navideña con nombre trazado — render en el navegador.
    Puerto a JavaScript/Canvas del generador en Python: mismo alfabeto de
    un solo trazo, misma cámara en tercera persona y misma revelación. */
-const W = 1280, H = 720;
+let W = 1280, H = 720;  /* vertical 720x1280 si la pantalla es vertical */
+function setCanvasFormat() {
+  const portrait = typeof window !== "undefined" &&
+    window.innerHeight > window.innerWidth;
+  W = portrait ? 720 : 1280;
+  H = portrait ? 1280 : 720;
+  const canvas = document.getElementById("lienzo");
+  if (canvas && (canvas.width !== W || canvas.height !== H)) {
+    canvas.width = W; canvas.height = H;
+  }
+}
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeIO = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -460,7 +470,7 @@ function buildScene(name, surface, greeting) {
   const duration = segments.reduce((a, s) => a + s[1], 0);
   const bw = bbox[2] - bbox[0], bh = bbox[3] - bbox[1];
   const finalFocal = 1050;
-  const finalHeight = clamp(finalFocal / Math.min(1060 / bw, 420 / bh), 1400, 4600);
+  const finalHeight = clamp(finalFocal / Math.min((W * 0.86) / bw, (H * 0.52) / bh), 1200, 5600);
   const finalPos = [(bbox[0] + bbox[2]) / 2,
                     (bbox[1] + bbox[3]) / 2 + 120 * finalHeight / 2750];
   const rng = mulberry32(20261221);
@@ -1021,7 +1031,7 @@ function poster() {
   scene = currentScene();
   renderFrame($("lienzo").getContext("2d"), scene, scene.duration - 0.4);
   $("duracion").textContent =
-    `Duración aproximada: ${scene.duration.toFixed(1).replace(".", ",")} s · 1280×720`;
+    `Duración aproximada: ${scene.duration.toFixed(1).replace(".", ",")} s · ${W}×${H}`;
 }
 function slugify(name) {
   return name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
@@ -1183,6 +1193,11 @@ function refreshShare() {
 }
 function init() {
   initAds();
+  setCanvasFormat();
+  window.addEventListener("resize", () => {
+    const w0 = W; setCanvasFormat();
+    if (W !== w0 && !playing) poster();
+  });
   const params = new URLSearchParams(location.search);
   const isRecipient = params.has("nombre");
   if (isRecipient) {
