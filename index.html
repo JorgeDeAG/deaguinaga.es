@@ -138,6 +138,11 @@
                placeholder="¡Feliz Navidad, …!">
       </div>
       <div>
+        <label for="remitente">Tu nombre, quien la envía (opcional)</label>
+        <input id="remitente" type="text" maxlength="28" autocomplete="off"
+               placeholder="Si lo dejas en blanco, pondrá «Alguien»">
+      </div>
+      <div>
         <p id="duracion"></p>
       </div>
     </div>
@@ -1158,6 +1163,8 @@ function shareLink() {
   const greeting = $("saludo").value.trim();
   const params = new URLSearchParams({ nombre: name, superficie: surface });
   if (greeting) params.set("saludo", greeting);
+  const sender = $("remitente").value.trim();
+  if (sender) params.set("de", sender);
   const base = location.origin === "null" || location.protocol === "file:"
     ? "https://deaguinaga.es/" : location.origin + location.pathname;
   return base + "?" + params.toString();
@@ -1181,11 +1188,16 @@ function init() {
     if (surface === "hielo" || surface === "nieve")
       document.querySelector(`input[name=superficie][value=${surface}]`).checked = true;
     if (params.get("saludo")) $("saludo").value = params.get("saludo").slice(0, 60);
+    const sender = (params.get("de") || "").trim().slice(0, 28);
+    if (sender) $("texto-destinatario").textContent =
+      sender + " te ha enviado una felicitación";
+    $("remitente").value = params.get("nombre").slice(0, 28);
     document.body.classList.add("destinatario");
     $("pantalla-destinatario").hidden = false;
   }
   ["nombre", "saludo"].forEach(id =>
     $(id).addEventListener("input", () => { poster(); refreshShare(); }));
+  $("remitente").addEventListener("input", refreshShare);
   document.querySelectorAll("input[name=superficie]")
     .forEach(r => r.addEventListener("change", () => { poster(); refreshShare(); }));
   $("copiar").addEventListener("click", async () => {
