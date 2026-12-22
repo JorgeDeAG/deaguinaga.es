@@ -1215,7 +1215,7 @@ function init() {
     try { await document.documentElement.requestFullscreen(); } catch (e) {}
     await play(false);
     /* Dejar disfrutar el nombre final antes de taparlo con botones. */
-    await new Promise(r => setTimeout(r, 3500));
+    await new Promise(r => setTimeout(r, 7000));
     $("texto-destinatario").textContent = "¡Feliz Navidad!";
     $("ver-destinatario").hidden = true;
     $("otra-vez").hidden = false;
