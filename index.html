@@ -79,6 +79,38 @@
     justify-content: center; font-size: .9rem; text-align: center; padding: 10px;
   }
   .privacidad { color: #dcecf8; text-align: center; font-size: .9rem; margin-top: 14px; }
+
+  body.destinatario { background: #0d2236; }
+  body.destinatario main { max-width: none; padding: 0; }
+  body.destinatario h1, body.destinatario .sub,
+  body.destinatario .controles, body.destinatario #progreso,
+  body.destinatario #estado, body.destinatario .botones,
+  body.destinatario #resultado, body.destinatario .tarjeta > h2,
+  body.destinatario .tarjeta > p, body.destinatario .tarjeta > label,
+  body.destinatario #enlace, body.destinatario .anuncio,
+  body.destinatario .privacidad, body.destinatario #destinatario,
+  body.destinatario section.tarjeta:not(:first-of-type) { display: none !important; }
+  body.destinatario .tarjeta {
+    background: transparent; box-shadow: none; border-radius: 0; padding: 0;
+  }
+  body.destinatario #lienzo {
+    width: 100vw; height: 100dvh; object-fit: contain;
+    border-radius: 0; background: #0d2236;
+  }
+  #pantalla-destinatario {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px;
+    background: rgba(10,28,45,.45); z-index: 10; text-align: center;
+    padding: 20px;
+  }
+  #pantalla-destinatario[hidden] { display: none; }
+  #pantalla-destinatario p {
+    color: #fff; font-size: clamp(1.2rem,4vw,1.7rem); font-weight: 700;
+    margin: 0; text-shadow: 0 2px 12px rgba(0,0,0,.6);
+  }
+  #pantalla-destinatario .fila { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  #ver-destinatario { background: #b4232e; color: #fff; font-size: 1.15rem; padding: 16px 30px; }
+  #crear-mia, #otra-vez { background: #fff; color: #14304a; font-size: 1.05rem; padding: 14px 24px; }
 </style>
 </head>
 <body>
@@ -87,16 +119,6 @@
   <p class="sub">Una esquiadora o patinadora lo escribe sin que se adivine… hasta que la cámara se aleja.</p>
 
   <section class="tarjeta">
-    <div id="destinatario" hidden>
-      <p style="text-align:center;font-size:1.15rem;margin:0 0 12px">
-        Alguien te ha enviado una felicitación. Pulsa para verla.</p>
-      <div class="botones" style="justify-content:center;margin:0 0 16px">
-        <button id="ver-destinatario" type="button" style="background:#b4232e;color:#fff">
-          Ver mi felicitación</button>
-        <button id="crear-mia" type="button" style="background:#e8eef4;color:#33506b">
-          Crear la mía</button>
-      </div>
-    </div>
     <div class="controles">
       <div>
         <label for="nombre">Nombre</label>
@@ -176,6 +198,15 @@
 </main>
 
 
+
+<div id="pantalla-destinatario" hidden>
+  <p id="texto-destinatario">Alguien te ha enviado una felicitación</p>
+  <div class="fila">
+    <button id="ver-destinatario" type="button">▶ Ver mi felicitación</button>
+    <button id="otra-vez" type="button" hidden>Ver otra vez</button>
+    <button id="crear-mia" type="button" hidden>Crear la mía</button>
+  </div>
+</div>
 <script>
 "use strict";
 /* Felicitación navideña con nombre trazado — render en el navegador.
@@ -1148,7 +1179,8 @@ function init() {
     if (surface === "hielo" || surface === "nieve")
       document.querySelector(`input[name=superficie][value=${surface}]`).checked = true;
     if (params.get("saludo")) $("saludo").value = params.get("saludo").slice(0, 60);
-    $("destinatario").hidden = false;
+    document.body.classList.add("destinatario");
+    $("pantalla-destinatario").hidden = false;
   }
   ["nombre", "saludo"].forEach(id =>
     $(id).addEventListener("input", () => { poster(); refreshShare(); }));
@@ -1164,16 +1196,33 @@ function init() {
       $("estado").textContent = "Enlace copiado. Pégalo donde quieras.";
     }
   });
-  $("ver-destinatario").addEventListener("click", () => play(false));
-  $("crear-mia").addEventListener("click", () => {
-    $("destinatario").hidden = true;
+  const verDestinatario = async () => {
+    $("pantalla-destinatario").hidden = true;
+    try { await document.documentElement.requestFullscreen(); } catch (e) {}
+    await play(false);
+    $("texto-destinatario").textContent = "¡Feliz Navidad!";
+    $("ver-destinatario").hidden = true;
+    $("otra-vez").hidden = false;
+    $("crear-mia").hidden = false;
+    $("pantalla-destinatario").hidden = false;
+  };
+  $("ver-destinatario").addEventListener("click", verDestinatario);
+  $("otra-vez").addEventListener("click", verDestinatario);
+  $("crear-mia").addEventListener("click", async () => {
+    document.body.classList.remove("destinatario");
+    $("pantalla-destinatario").hidden = true;
+    if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) {} }
     history.replaceState(null, "", location.pathname);
+    poster(); refreshShare();
     $("nombre").focus(); $("nombre").select();
   });
   $("ver").addEventListener("click", () => play(false));
   $("grabar").addEventListener("click", () => play(true));
   $("cancelar").addEventListener("click", () => { if (playing) playing.cancel = true; });
-  poster();
+  if (isRecipient) {
+    scene = currentScene();
+    renderFrame($("lienzo").getContext("2d"), scene, 0);
+  } else poster();
   refreshShare();
 }
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
