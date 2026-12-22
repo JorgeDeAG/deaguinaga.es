@@ -72,7 +72,6 @@
   progress { width: 100%; height: 10px; margin-top: 12px; accent-color: #b4232e; }
   #estado { min-height: 1.4em; margin: 8px 0 0; color: #33506b; }
   #duracion { color: #6b87a0; font-size: .9rem; margin: 4px 0 0; }
-  .opcion-anuncio { margin-top: 12px; font-weight: 500; color: #33506b; }
   .anuncio {
     margin: 18px auto 0; max-width: 728px; min-height: 90px;
     border: 1.5px dashed rgba(255,255,255,.65); border-radius: 10px;
@@ -80,16 +79,6 @@
     justify-content: center; font-size: .9rem; text-align: center; padding: 10px;
   }
   .privacidad { color: #dcecf8; text-align: center; font-size: .9rem; margin-top: 14px; }
-  #modal-anuncio {
-    position: fixed; inset: 0; background: rgba(8,25,42,.78);
-    display: flex; align-items: center; justify-content: center; z-index: 10;
-  }
-  #modal-anuncio[hidden] { display: none; }
-  .modal-caja {
-    background: #fff; border-radius: 16px; padding: 28px; text-align: center;
-    max-width: 420px; margin: 16px;
-  }
-  .modal-caja .grande { font-size: 2.4rem; font-weight: 800; color: #b4232e; }
 </style>
 </head>
 <body>
@@ -111,7 +100,7 @@
     <div class="controles">
       <div>
         <label for="nombre">Nombre</label>
-        <input id="nombre" type="text" value="Lucía" maxlength="28"
+        <input id="nombre" type="text" value="Sofía" maxlength="28"
                autocomplete="off" placeholder="Escribe un nombre">
       </div>
       <div>
@@ -127,10 +116,6 @@
                placeholder="¡Feliz Navidad, …!">
       </div>
       <div>
-        <label class="opcion-anuncio" id="opcion-anuncio" hidden>
-          <input id="anuncio" type="checkbox">
-          Simular anuncio recompensado antes de grabar
-        </label>
         <p id="duracion"></p>
       </div>
     </div>
@@ -190,13 +175,6 @@
   <a href="agua.html" style="color:#fff">AguaMunicipal</a></p>
 </main>
 
-<div id="modal-anuncio" hidden>
-  <div class="modal-caja">
-    <p><strong>Anuncio recompensado</strong> (simulado)</p>
-    <p>Aquí irá el anuncio real. Tu vídeo se grabará en</p>
-    <p class="grande"><span id="cuenta">5</span> s</p>
-  </div>
-</div>
 
 <script>
 "use strict";
@@ -993,7 +971,7 @@ const $ = id => document.getElementById(id);
 let scene = null, playing = null;
 
 function currentScene() {
-  const name = $("nombre").value.trim() || "Lucía";
+  const name = $("nombre").value.trim() || "Sofía";
   const surface = document.querySelector("input[name=superficie]:checked").value;
   const greeting = $("saludo").value.trim() || `¡Feliz Navidad, ${name}!`;
   return buildScene(name, surface, greeting);
@@ -1142,7 +1120,7 @@ function initAds() {
   }
 }
 function shareLink() {
-  const name = $("nombre").value.trim() || "Lucía";
+  const name = $("nombre").value.trim() || "Sofía";
   const surface = document.querySelector("input[name=superficie]:checked").value;
   const greeting = $("saludo").value.trim();
   const params = new URLSearchParams({ nombre: name, superficie: surface });
@@ -1162,8 +1140,6 @@ function refreshShare() {
 }
 function init() {
   initAds();
-  if (new URLSearchParams(location.search).has("simular-anuncio"))
-    $("opcion-anuncio").hidden = false;
   const params = new URLSearchParams(location.search);
   const isRecipient = params.has("nombre");
   if (isRecipient) {
@@ -1195,22 +1171,7 @@ function init() {
     $("nombre").focus(); $("nombre").select();
   });
   $("ver").addEventListener("click", () => play(false));
-  $("grabar").addEventListener("click", async () => {
-    if ($("anuncio").checked) {
-      const modal = $("modal-anuncio");
-      modal.hidden = false;
-      let left = 5;
-      $("cuenta").textContent = left;
-      await new Promise(res => {
-        const iv = setInterval(() => {
-          $("cuenta").textContent = --left;
-          if (left <= 0) { clearInterval(iv); res(); }
-        }, 1000);
-      });
-      modal.hidden = true;
-    }
-    play(true);
-  });
+  $("grabar").addEventListener("click", () => play(true));
   $("cancelar").addEventListener("click", () => { if (playing) playing.cancel = true; });
   poster();
   refreshShare();
