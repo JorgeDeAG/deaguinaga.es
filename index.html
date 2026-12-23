@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Felicitación navideña con tu nombre en la nieve</title>
 <link rel="canonical" href="https://deaguinaga.es/felicitacion/">
+<link rel="alternate" hreflang="es" href="https://deaguinaga.es/felicitacion/">
+<link rel="alternate" hreflang="en" href="https://deaguinaga.es/felicitacion/?lang=en">
 <meta property="og:title" content="Te han enviado una felicitación navideña">
 <meta name="twitter:title" content="Te han enviado una felicitación navideña">
 <meta property="og:description" content="Ábrela: es una sorpresa navideña para ti.">
@@ -28,6 +30,8 @@
     color: #fff; text-align: center; font-size: clamp(1.5rem, 4vw, 2.3rem);
     margin: 10px 0 4px; text-shadow: 0 2px 10px rgba(0,0,0,.35);
   }
+  .idioma { text-align: right; margin: 0; }
+  .idioma a { color: #fff; font-weight: 600; }
   .sub { color: #dcecf8; text-align: center; margin: 0 0 18px; }
   .tarjeta {
     background: rgba(255,255,255,.96); border-radius: 16px;
@@ -84,7 +88,7 @@
 
   body.destinatario { background: #0d2236; }
   body.destinatario main { max-width: none; padding: 0; }
-  body.destinatario h1, body.destinatario .sub,
+  body.destinatario .idioma, body.destinatario h1, body.destinatario .sub,
   body.destinatario .controles, body.destinatario #progreso,
   body.destinatario #estado, body.destinatario .botones,
   body.destinatario #resultado, body.destinatario .tarjeta > h2,
@@ -114,40 +118,61 @@
   #ver-destinatario { background: #b4232e; color: #fff; font-size: 1.15rem; padding: 16px 30px; }
   #crear-mia, #otra-vez { background: #fff; color: #14304a; font-size: 1.05rem; padding: 14px 24px; }
 </style>
+<script>
+  /* Los datos de la tarjeta pasan detrás de «#» y el título se deja
+     genérico antes de cargar Analytics, que lee la dirección y el título.
+     Vale también para los enlaces antiguos (?nombre=). */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var card = new URLSearchParams(location.hash.slice(1));
+    ["nombre", "superficie", "saludo", "de"].forEach(function (k) {
+      if (q.has(k)) { card.set(k, q.get(k)); q.delete(k); }
+    });
+    q.delete("vista");
+    if (!card.has("nombre") && !card.has("de")) return;
+    document.title = "Una felicitación navideña para ti";
+    var rest = q.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + "#" + card);
+  })();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GVZEYVPE90"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-GVZEYVPE90', { anonymize_ip: true });
+  var gaPage = { page_location: location.origin + location.pathname,
+                 page_title: 'Felicitación navideña' };
+  gtag('set', gaPage);
+  gtag('config', 'G-GVZEYVPE90', Object.assign({ anonymize_ip: true }, gaPage));
 </script>
 </head>
 <body>
 <main>
-  <h1>Tu nombre, trazado en la nieve</h1>
-  <p class="sub">Una esquiadora o patinadora lo escribe sin que se adivine… hasta que la cámara se aleja.</p>
+  <p class="idioma"><a id="idioma" href="?lang=en" lang="en">English</a></p>
+  <h1 data-i18n="h1">Tu nombre, trazado en la nieve</h1>
+  <p data-i18n="sub" class="sub">Una esquiadora o patinadora lo escribe sin que se adivine… hasta que la cámara se aleja.</p>
 
   <section class="tarjeta">
     <div class="controles">
       <div>
-        <label for="nombre">Nombre</label>
+        <label data-i18n="nombre" for="nombre">Nombre</label>
         <input id="nombre" type="text" value="Sofía" maxlength="28"
                autocomplete="off" placeholder="Escribe un nombre">
       </div>
       <div>
-        <label>Superficie</label>
+        <label data-i18n="superficie">Superficie</label>
         <div class="superficies">
-          <label><input type="radio" name="superficie" value="nieve" checked> Nieve · esquí</label>
-          <label><input type="radio" name="superficie" value="hielo"> Hielo · patines</label>
+          <label><input type="radio" name="superficie" value="nieve" checked> <span data-i18n="nieve">Nieve · esquí</span></label>
+          <label><input type="radio" name="superficie" value="hielo"> <span data-i18n="hielo">Hielo · patines</span></label>
         </div>
       </div>
       <div>
-        <label for="saludo">Saludo final (opcional)</label>
+        <label data-i18n="saludo" for="saludo">Saludo final (opcional)</label>
         <input id="saludo" type="text" maxlength="60" autocomplete="off"
                placeholder="¡Feliz Navidad, …! (los … se sustituyen por el nombre)">
       </div>
       <div>
-        <label for="remitente">Tu nombre, quien la envía (opcional)</label>
+        <label data-i18n="remitente" for="remitente">Tu nombre, quien la envía (opcional)</label>
         <input id="remitente" type="text" maxlength="28" autocomplete="off"
                placeholder="Si lo dejas en blanco, pondrá «Alguien»">
       </div>
@@ -158,33 +183,33 @@
 
     <canvas id="lienzo" width="1280" height="720"></canvas>
     <progress id="progreso" max="1" value="0"></progress>
-    <p id="estado">Escribe un nombre y pulsa «Grabar y descargar».</p>
+    <p data-i18n="estado" id="estado">Escribe un nombre y pulsa «Grabar y descargar».</p>
 
     <div class="botones">
-      <button id="grabar" type="button">Grabar y descargar vídeo</button>
-      <button id="ver" type="button">Ver vista previa</button>
-      <button id="cancelar" type="button" hidden>Cancelar</button>
+      <button data-i18n="grabar" id="grabar" type="button">Grabar y descargar vídeo</button>
+      <button data-i18n="ver" id="ver" type="button">Ver vista previa</button>
+      <button data-i18n="cancelar" id="cancelar" type="button" hidden>Cancelar</button>
       <a id="descargar" class="descarga" hidden></a>
-      <button id="compartir" type="button" hidden>Compartir</button>
+      <button data-i18n="compartir" id="compartir" type="button" hidden>Compartir</button>
     </div>
 
     <video id="resultado" controls playsinline hidden></video>
 
-    <h2 style="margin:22px 0 6px">Compartir</h2>
-    <p style="margin:0 0 10px;color:#33506b">
+    <h2 data-i18n="h2compartir" style="margin:22px 0 6px">Compartir</h2>
+    <p data-i18n="enlaceDirecto" style="margin:0 0 10px;color:#33506b">
       <strong>Enlace directo:</strong> quien lo abra verá la felicitación
       al instante, sin descargar nada. O graba el vídeo para enviarlo
       como archivo, por ejemplo por WhatsApp.</p>
-    <label for="enlace">Enlace de esta felicitación</label>
+    <label data-i18n="enlace" for="enlace">Enlace de esta felicitación</label>
     <input id="enlace" type="text" readonly>
     <div class="botones">
-      <button id="copiar" type="button" style="background:#14304a;color:#fff">Copiar enlace</button>
-      <a id="whatsapp" class="descarga" style="background:#1e8a4c" target="_blank" rel="noopener">WhatsApp</a>
-      <a id="telegram" class="descarga" style="background:#2c7fb8" target="_blank" rel="noopener">Telegram</a>
+      <button data-i18n="copiar" id="copiar" type="button" style="background:#14304a;color:#fff">Copiar enlace</button>
+      <a id="whatsapp" href="https://wa.me/" class="descarga" style="background:#1e8a4c" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="telegram" href="https://t.me/" class="descarga" style="background:#2c7fb8" target="_blank" rel="noopener">Telegram</a>
     </div>
   </section>
 
-  <section class="tarjeta" style="margin-top:18px">
+  <section class="tarjeta" style="margin-top:18px" data-i18n="ayuda">
     <h2 style="margin-top:0">Cómo funciona</h2>
     <p>Escribe un nombre, elige nieve con esquís o hielo con patines, y
     una deportista lo trazará en un solo trazo, vista desde detrás para
@@ -205,20 +230,20 @@
   <!-- Espacio publicitario: sustituir por el bloque de AdSense/Ad Manager -->
   <div class="anuncio" id="anuncio-banner" hidden>Espacio publicitario (728×90)</div>
 
-  <p class="privacidad">El vídeo se genera entero en tu navegador: el nombre no se envía a ningún servidor.<br>
-  <a href="privacidad-web.html" style="color:#fff">Privacidad y cookies</a> ·
-  <a href="terminos.html" style="color:#fff">Términos</a> ·
-  <a href="agua.html" style="color:#fff">AguaMunicipal</a></p>
+  <p data-i18n="privacidad" class="privacidad">El vídeo se genera entero en tu navegador: el nombre no se envía a ningún servidor.<br>
+  <a href="/privacidad-web.html" style="color:#fff">Privacidad y cookies</a> ·
+  <a href="/terminos.html" style="color:#fff">Términos</a> ·
+  <a href="/agua.html" style="color:#fff">AguaMunicipal</a></p>
 </main>
 
 
 
 <div id="pantalla-destinatario" hidden>
-  <p id="texto-destinatario">Alguien te ha enviado una felicitación</p>
+  <p data-i18n="texto" id="texto-destinatario">Alguien te ha enviado una felicitación</p>
   <div class="fila">
-    <button id="ver-destinatario" type="button">▶ Ver mi felicitación</button>
-    <button id="otra-vez" type="button" hidden>Ver otra vez</button>
-    <button id="crear-mia" type="button" hidden>Crear la mía</button>
+    <button data-i18n="verDest" id="ver-destinatario" type="button">▶ Ver mi felicitación</button>
+    <button data-i18n="otraVez" id="otra-vez" type="button" hidden>Ver otra vez</button>
+    <button data-i18n="crearMia" id="crear-mia" type="button" hidden>Crear la mía</button>
   </div>
 </div>
 <script>
@@ -241,7 +266,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeIO = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const lerpAngle = (a, b, t) => {
-  let d = (b - a + Math.PI) % (2 * Math.PI) - Math.PI;
+  const d = b - a - 2 * Math.PI * Math.round((b - a) / (2 * Math.PI));
   return a + d * t;
 };
 const lerpColor = (a, b, t) =>
@@ -502,7 +527,8 @@ class Path {
     let tang = [lerp(this.tang[i][0], this.tang[i + 1][0], t),
                 lerp(this.tang[i][1], this.tang[i + 1][1], t)];
     const n = Math.hypot(...tang) || 1; tang = tang.map(v => v / n);
-    return { pos, tang, curv: this.curv[i], heading: this.heading[i] };
+    return { pos, tang, curv: lerp(this.curv[i], this.curv[i + 1], t),
+             heading: lerp(this.heading[i], this.heading[i + 1], t) };
   }
   sAt(u) {
     u = clamp(u, 0, 1);
@@ -624,14 +650,15 @@ function buildScene(name, surface, greeting) {
   };
 }
 
-function chaseCam(scene, point, heading, lean) {
+function chaseCam(scene, point, heading, lean, air) {
   const fwd = [Math.cos(heading), Math.sin(heading)];
   const right = [-fwd[1], fwd[0]];
-  const pos = [point[0] - fwd[0] * 345 * scene.camScale - right[0] * lean * 200,
-               point[1] - fwd[1] * 345 * scene.camScale - right[1] * lean * 200];
-  return new Cam(pos, 205 * scene.camScale, 16, heading, 800, lean * 0.16);
+  const pos = [point[0] - fwd[0] * 345 * scene.camScale - right[0] * lean * 90,
+               point[1] - fwd[1] * 345 * scene.camScale - right[1] * lean * 90];
+  return new Cam(pos, (205 + air * 46) * scene.camScale, 16, heading, 800, lean * 0.12);
 }
-function stateAt(scene, t) {
+/* Deportista en el instante t, sin cámara. */
+function skaterAt(scene, t) {
   const progress = scene.paths.map(() => 0);
   let elapsed = 0;
   for (const [kind, dur, idx] of scene.segments) {
@@ -639,50 +666,94 @@ function stateAt(scene, t) {
       const u = clamp((t - elapsed) / dur, 0, 1);
       if (kind === "trace" || kind === "extra") {
         for (let j = 0; j < idx; j++) progress[j] = scene.paths[j].length;
-        const s = scene.paths[idx].sAt(u);
+        const path = scene.paths[idx], s = path.sAt(u), st = path.at(s);
         progress[idx] = s;
-        const st = scene.paths[idx].at(s);
-        const heading = scene.paths[idx].at(Math.min(scene.paths[idx].length, s + 55)).heading;
-        const lean = clamp(st.curv * 34, -0.30, 0.30);
-        return { pos: st.pos, heading, lean, curv: st.curv,
-                 cam: chaseCam(scene, st.pos, heading, lean),
-                 progress, phase: kind, air: 0 };
+        return { pos: st.pos, heading: path.at(Math.min(path.length, s + 55)).heading,
+                 lean: clamp(st.curv * 34, -0.30, 0.30), curv: st.curv,
+                 progress, phase: kind, air: 0, u };
       }
       if (kind === "hop") {
         for (let j = 0; j < idx; j++) progress[j] = scene.paths[j].length;
-        const a = scene.paths[idx - 1].pos.at(-1), b = scene.paths[idx].pos[0];
-        const ha = scene.paths[idx - 1].at(scene.paths[idx - 1].length).heading;
-        const tb = scene.paths[idx].tang[0];
-        const hb = Math.atan2(tb[1], tb[0]);
-        const e = easeIO(u), air = Math.sin(Math.PI * u);
-        const pos = [lerp(a[0], b[0], e), lerp(a[1], b[1], e)];
-        const heading = lerpAngle(ha, hb, e);
-        const cam = chaseCam(scene, pos, heading, 0);
-        cam.height += air * 46 * scene.camScale;
-        return { pos, heading, lean: 0, curv: 0, cam, progress, phase: "jump", air };
+        const prev = scene.paths[idx - 1], next = scene.paths[idx];
+        const a = prev.pos.at(-1), b = next.pos[0], e = easeIO(u);
+        return { pos: [lerp(a[0], b[0], e), lerp(a[1], b[1], e)],
+                 heading: lerpAngle(prev.at(prev.length).heading, next.at(55).heading, e),
+                 lean: 0, curv: 0, progress, phase: "jump",
+                 air: Math.sin(Math.PI * u), u };
       }
       scene.paths.forEach((p, i) => progress[i] = p.length);
-      const last = scene.paths.at(-1);
-      const end = last.at(last.length), north = -Math.PI / 2;
-      if (kind === "reveal") {
-        const startCam = chaseCam(scene, end.pos, end.heading, 0);
-        const e = easeIO(u);
-        const pos = [lerp(startCam.pos[0], scene.finalPos[0], e),
-                     lerp(startCam.pos[1], scene.finalPos[1], e)];
-        const cam = new Cam(pos,
-          lerp(startCam.height, scene.finalHeight, e), lerp(16, 88, e),
-          lerpAngle(end.heading, north, e), lerp(800, scene.finalFocal, e));
-        return { pos: end.pos, heading: end.heading, lean: 0, curv: 0,
-                 cam, progress, phase: "reveal", air: 0 };
-      }
-      const cam = new Cam(scene.finalPos, scene.finalHeight, 88, north, scene.finalFocal);
+      const last = scene.paths.at(-1), end = last.at(last.length);
       return { pos: end.pos, heading: end.heading, lean: 0, curv: 0,
-               cam, progress, phase: "hold", air: 0 };
+               progress, phase: kind, air: 0, u };
     }
     elapsed += dur;
   }
 }
-
+/* Recorrido de cámara suavizado. Se muestrea todo el trayecto y se filtra
+   con una gaussiana centrada: al conocer el futuro, la cámara empieza a
+   girar antes de cada curva en vez de dar un latigazo al llegar. */
+const CAM_FPS = 60;
+const CAM_SIGMA = { x: 0.14, y: 0.14, heading: 0.50, lean: 0.40, air: 0.12, figLean: 0.10 };
+function gaussSmooth(arr, sigma) {
+  const r = Math.ceil(sigma * 3), kernel = [];
+  let total = 0;
+  for (let j = -r; j <= r; j++) {
+    const w = Math.exp(-j * j / (2 * sigma * sigma));
+    kernel.push(w); total += w;
+  }
+  return arr.map((_, i) => {
+    let sum = 0;
+    for (let j = -r; j <= r; j++)
+      sum += arr[clamp(i + j, 0, arr.length - 1)] * kernel[j + r];
+    return sum / total;
+  });
+}
+function camTrack(scene) {
+  if (scene.track) return scene.track;
+  const raw = { x: [], y: [], heading: [], lean: [], air: [], figLean: [] };
+  const n = Math.ceil((scene.revealStart + scene.REVEAL_T) * CAM_FPS) + 1;
+  for (let i = 0; i < n; i++) {
+    const st = skaterAt(scene, i / CAM_FPS);
+    raw.x.push(st.pos[0]); raw.y.push(st.pos[1]);
+    raw.heading.push(i ? lerpAngle(raw.heading[i - 1], st.heading, 1) : st.heading);
+    raw.lean.push(st.lean); raw.air.push(st.air); raw.figLean.push(st.lean);
+  }
+  scene.track = {};
+  for (const k in raw) scene.track[k] = gaussSmooth(raw[k], CAM_SIGMA[k] * CAM_FPS);
+  return scene.track;
+}
+function trackAt(scene, t) {
+  const track = camTrack(scene), f = clamp(t * CAM_FPS, 0, track.x.length - 1);
+  const i = Math.min(Math.floor(f), track.x.length - 2), out = {};
+  for (const k in track) out[k] = lerp(track[k][i], track[k][i + 1], f - i);
+  return out;
+}
+function stateAt(scene, t) {
+  const st = skaterAt(scene, t), north = -Math.PI / 2;
+  if (st.phase === "hold") {
+    st.cam = new Cam(scene.finalPos, scene.finalHeight, 88, north, scene.finalFocal);
+    return st;
+  }
+  const c = trackAt(scene, t);
+  st.lean = c.figLean;
+  /* La cámara amortigua el movimiento, pero sin perder a la deportista. */
+  const dx = c.x - st.pos[0], dy = c.y - st.pos[1], limit = 60 * scene.camScale;
+  const k = limit / Math.hypot(limit, dx, dy);
+  st.cam = chaseCam(scene, [st.pos[0] + dx * k, st.pos[1] + dy * k],
+                    c.heading, c.lean, c.air);
+  if (st.phase === "reveal") {
+    /* Parte de la cámara en marcha, no de una fija: así no hay tirón. */
+    const from = st.cam, u = st.u;
+    const e = u * u * u * (u * (6 * u - 15) + 10);
+    const endHeading = scene.track.heading.at(-1);
+    const target = lerpAngle(endHeading, north, 1);
+    st.cam = new Cam([lerp(from.pos[0], scene.finalPos[0], e),
+                      lerp(from.pos[1], scene.finalPos[1], e)],
+      lerp(from.height, scene.finalHeight, e), lerp(16, 88, e),
+      lerp(from.heading, target, e), lerp(800, scene.finalFocal, e), from.bank * (1 - e));
+  }
+  return st;
+}
 /* ------------------------------------------------ dibujo */
 function poly(ctx, pts, fill) {
   ctx.beginPath();
@@ -903,7 +974,8 @@ function drawFigure(ctx, scene, cx, baseY, heightPx, lean, t, air) {
 
 function renderFrame(ctx, scene, t) {
   const st = stateAt(scene, t);
-  const { cam, phase, air, lean, heading, pos, progress } = st;
+  const { cam, phase, air, lean, pos, progress } = st;
+  const heading = cam.heading;
   let reveal = 0;
   if (phase === "reveal") reveal = easeIO((t - scene.revealStart) / scene.REVEAL_T);
   else if (phase === "hold") reveal = 1;
@@ -1043,12 +1115,14 @@ function renderFrame(ctx, scene, t) {
 }
 
 /* ------------------------------------------------ audio (WebAudio) */
-function startAudio(scene, streamDest) {
+function startAudio(scene, record) {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   const ctx = new AC();
   const master = ctx.createGain(); master.gain.value = 0.9;
   master.connect(ctx.destination);
+  /* El destino de grabación debe ser del mismo contexto de audio. */
+  const streamDest = record ? ctx.createMediaStreamDestination() : null;
   if (streamDest) master.connect(streamDest);
   const t0 = ctx.currentTime + 0.05;
   // viento / raspado: ruido filtrado
@@ -1089,7 +1163,7 @@ function startAudio(scene, streamDest) {
   [60, 64, 67, 72].forEach(midi =>
     tone(midi, t0 + scene.duration - scene.HOLD_T + 0.1, 2.8, 0.06));
   return {
-    ctx, noiseGain,
+    ctx, noiseGain, streamDest,
     setScrape(level) {
       if (scene.surface !== "hielo") return;
       noiseGain.gain.setTargetAtTime(0.012 + level * 0.05, ctx.currentTime, 0.08);
@@ -1098,27 +1172,105 @@ function startAudio(scene, streamDest) {
   };
 }
 
+/* ------------------------------------------------ idioma */
+/* El español está en el HTML; aquí, su versión inglesa. */
+const EN = {
+  h1: "Your name, traced in the snow",
+  sub: "A skier or skater writes it without giving it away… until the camera pulls back.",
+  nombre: "Name", superficie: "Surface",
+  nieve: "Snow · skis", hielo: "Ice · skates",
+  saludo: "Closing message (optional)",
+  remitente: "Your name, as the sender (optional)",
+  estado: "Type a name and press “Record and download”.",
+  grabar: "Record and download video", ver: "Preview", cancelar: "Cancel",
+  compartir: "Share", h2compartir: "Share",
+  enlaceDirecto: "<strong>Direct link:</strong> whoever opens it sees the greeting right away, with nothing to download. Or record the video to send it as a file, for example on WhatsApp.",
+  enlace: "Link to this greeting", copiar: "Copy link",
+  ayuda: `<h2 style="margin-top:0">How it works</h2>
+    <p>Type a name, choose snow with skis or ice with skates, and an athlete
+    will trace it in a single stroke, seen from behind so the letters stay
+    a secret. At the end the camera pulls back and the whole name can be read
+    in the trail. Accents and dots are made with a jump, as in figure skating.</p>
+    <p>Everything is generated in your browser: the name is not sent to our
+    server. Bear in mind that if you share the link, the name travels inside
+    the web address itself.</p>
+    <h2>Frequently asked questions</h2>
+    <p><strong>Is it free?</strong> Yes, it is free.</p>
+    <p><strong>Can I use two names?</strong> Yes, long names with a space are
+    written on two lines.</p>
+    <p><strong>What format is the download?</strong> MP4 in recent Chrome,
+    Edge and Safari; WebM in Firefox.</p>`,
+  privacidad: `The video is generated entirely in your browser: the name is not sent to our server.<br>
+  <a href="/privacidad-web.html" hreflang="es" style="color:#fff">Privacy and cookies (in Spanish)</a> ·
+  <a href="/terminos.html" hreflang="es" style="color:#fff">Terms (in Spanish)</a> ·
+  <a href="/agua.html" hreflang="es" style="color:#fff">AguaMunicipal</a>`,
+  texto: "Someone has sent you a Christmas greeting",
+  verDest: "▶ See my greeting", otraVez: "Watch again", crearMia: "Create my own"
+};
+const ES = {};
+let LANG = "es";
+const tr = (es, en) => LANG === "en" ? en : es;
+const pageTitle = () => tr("Felicitación navideña con tu nombre en la nieve",
+                           "Christmas greeting with your name in the snow");
+const defaultName = () => tr("Sofía", "Emma");
+/* Orden: ?lang=, elección guardada, idioma del navegador. Los buscadores
+   ven el español salvo que pidan ?lang=en. */
+function detectLang() {
+  const valid = l => l === "es" || l === "en";
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (valid(asked)) return asked;
+  try { const saved = localStorage.getItem("idioma"); if (valid(saved)) return saved; } catch (e) {}
+  if (/bot|crawl|spider/i.test(navigator.userAgent)) return "es";
+  return /^(es|ca|gl|eu)\b/i.test(navigator.language || "es") ? "es" : "en";
+}
+function applyLang(lang) {
+  const untouched = $("nombre").value === defaultName();
+  LANG = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (!(key in ES)) ES[key] = el.innerHTML;
+    el.innerHTML = lang === "en" ? EN[key] : ES[key];
+  });
+  if (untouched) $("nombre").value = defaultName();
+  $("nombre").placeholder = tr("Escribe un nombre", "Type a name");
+  $("saludo").placeholder = tr("¡Feliz Navidad, …! (los … se sustituyen por el nombre)",
+                               "Merry Christmas, …! (the … is replaced by the name)");
+  $("remitente").placeholder = tr("Si lo dejas en blanco, pondrá «Alguien»",
+                                  "If left blank, it will say “Someone”");
+  document.title = pageTitle();
+  document.querySelector("link[rel=canonical]").href =
+    "https://deaguinaga.es/felicitacion/" + tr("", "?lang=en");
+  const link = $("idioma");
+  link.textContent = tr("English", "Español");
+  link.lang = tr("en", "es");
+  link.href = "?lang=" + link.lang;
+}
+
 /* ------------------------------------------------ interfaz y grabación */
 const $ = id => document.getElementById(id);
 let scene = null, playing = null;
 
 function currentScene() {
-  const name = $("nombre").value.trim() || "Sofía";
+  const name = $("nombre").value.trim() || defaultName();
   const surface = document.querySelector("input[name=superficie]:checked").value;
-  const greeting = ($("saludo").value.trim() || `¡Feliz Navidad, ${name}!`)
+  const greeting = ($("saludo").value.trim() ||
+    tr(`¡Feliz Navidad, ${name}!`, `Merry Christmas, ${name}!`))
     .replace(/\{nombre\}|\.\.\.|…/g, name);
   return buildScene(name, surface, greeting);
 }
+const decimal = n => tr(n.toFixed(1).replace(".", ","), n.toFixed(1));
 function poster() {
   try { scene = currentScene(); }
   catch (e) {
     $("estado").textContent =
-      "Ese nombre tiene letras que todavía no sé trazar. Prueba con otro.";
+      tr("Ese nombre tiene letras que todavía no sé trazar. Prueba con otro.",
+         "That name has letters I can't trace yet. Try another one.");
     return;
   }
   renderFrame($("lienzo").getContext("2d"), scene, scene.duration - 0.4);
   $("duracion").textContent =
-    `Duración aproximada: ${scene.duration.toFixed(1).replace(".", ",")} s · ${W}×${H}`;
+    `${tr("Duración aproximada", "Approximate length")}: ${decimal(scene.duration)} s · ${W}×${H}`;
 }
 function slugify(name) {
   return name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
@@ -1143,30 +1295,26 @@ async function play(record) {
   const status = $("estado"), bar = $("progreso");
   $("descargar").hidden = true;
   $("resultado").hidden = true;
-  let recorder = null, chunks = [], audio = null, streamDest = null;
+  let recorder = null, chunks = [], audio = null;
   if (record) {
     if (!canvas.captureStream || !window.MediaRecorder) {
-      status.textContent = "Este navegador no permite grabar el lienzo. Prueba con Chrome, Edge o Safari recientes.";
+      status.textContent = tr("Este navegador no permite grabar el lienzo. Prueba con Chrome, Edge o Safari recientes.",
+        "This browser can't record the canvas. Try a recent Chrome, Edge or Safari.");
       return;
     }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      const probe = new AC();
-      streamDest = probe.createMediaStreamDestination();
-      await probe.close();
-    }
   }
-  audio = startAudio(scene, streamDest);
+  audio = startAudio(scene, record);
   if (record) {
     const tracks = [...canvas.captureStream(30).getVideoTracks()];
-    if (streamDest) tracks.push(...streamDest.stream.getAudioTracks());
+    if (audio && audio.streamDest) tracks.push(...audio.streamDest.stream.getAudioTracks());
     const mime = pickMime();
     recorder = new MediaRecorder(new MediaStream(tracks),
       mime ? { mimeType: mime, videoBitsPerSecond: 6_000_000 } : undefined);
     recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     recorder.start(250);
   }
-  status.textContent = record ? "Grabando en tu navegador…" : "Vista previa…";
+  status.textContent = record ? tr("Grabando en tu navegador…", "Recording in your browser…")
+    : tr("Vista previa…", "Preview…");
   $("ver").disabled = $("grabar").disabled = true;
   $("cancelar").hidden = false;
   const start = performance.now();
@@ -1194,7 +1342,7 @@ async function play(record) {
   $("cancelar").hidden = true;
   if (cancelled) {
     if (recorder && recorder.state !== "inactive") recorder.stop();
-    status.textContent = "Cancelado.";
+    status.textContent = tr("Cancelado.", "Cancelled.");
     poster();
     return;
   }
@@ -1205,10 +1353,10 @@ async function play(record) {
     });
     const ext = blob.type.includes("mp4") ? "mp4" : "webm";
     const url = URL.createObjectURL(blob);
-    const fileName = `felicitacion-${slugify(scene.name)}-${scene.surface}.${ext}`;
+    const fileName = `${tr("felicitacion", "greeting")}-${slugify(scene.name)}-${scene.surface === "hielo" ? tr("hielo", "ice") : tr("nieve", "snow")}.${ext}`;
     const link = $("descargar");
     link.href = url; link.download = fileName; link.hidden = false;
-    link.textContent = `Descargar ${fileName} (${(blob.size / 1048576).toFixed(1).replace(".", ",")} MB)`;
+    link.textContent = `${tr("Descargar", "Download")} ${fileName} (${decimal(blob.size / 1048576)} MB)`;
     const video = $("resultado");
     video.src = url; video.hidden = false;
     const share = $("compartir");
@@ -1216,13 +1364,16 @@ async function play(record) {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       share.hidden = false;
       share.onclick = () => navigator.share({ files: [file],
-        title: "Felicitación navideña" }).catch(() => {});
+        title: tr("Felicitación navideña", "Christmas greeting") }).catch(() => {});
     } else share.hidden = true;
     status.textContent = ext === "mp4"
-      ? "Vídeo listo. Se ha generado entero en tu navegador."
-      : "Vídeo listo en WebM (tu navegador no graba MP4). Para WhatsApp, Chrome o Safari recientes dan MP4.";
+      ? tr("Vídeo listo. Se ha generado entero en tu navegador.",
+           "Video ready. It was generated entirely in your browser.")
+      : tr("Vídeo listo en WebM (tu navegador no graba MP4). Para WhatsApp, Chrome o Safari recientes dan MP4.",
+           "Video ready in WebM (your browser can't record MP4). For WhatsApp, recent Chrome or Safari produce MP4.");
   } else {
-    status.textContent = "Vista previa terminada. Si te gusta, grábalo para descargarlo.";
+    status.textContent = tr("Vista previa terminada. Si te gusta, grábalo para descargarlo.",
+      "Preview finished. If you like it, record it to download it.");
   }
 }
 
@@ -1234,6 +1385,8 @@ const ADSENSE_CLIENT = "ca-pub-1581587295753308";
 const ADSENSE_SLOT_BANNER = "";
 function initAds() {
   if (!ADSENSE_CLIENT) return;
+  /* Abierta como archivo (file://), AdSense congela la pestaña. */
+  if (!/^https?:$/.test(location.protocol)) return;
   const script = document.createElement("script");
   script.async = true;
   script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_CLIENT;
@@ -1258,27 +1411,38 @@ function initAds() {
   }
 }
 function shareLink() {
-  const name = $("nombre").value.trim() || "Sofía";
+  const name = $("nombre").value.trim() || defaultName();
   const surface = document.querySelector("input[name=superficie]:checked").value;
   const greeting = $("saludo").value.trim();
-  const params = new URLSearchParams({ nombre: name, superficie: surface });
+  const params = new URLSearchParams({ nombre: name, superficie: surface }), query = new URLSearchParams();
   if (greeting) params.set("saludo", greeting);
   const sender = $("remitente").value.trim();
-  if (sender) params.set("de", sender);
+  if (sender) query.set("de", sender);
+  /* Solo idioma de la vista previa; quien lo abra lo verá en el suyo. */
+  if (LANG === "en") query.set("vista", "en");
   const base = location.origin === "null" || location.protocol === "file:"
     ? "https://deaguinaga.es/felicitacion/"
     : location.origin + (location.pathname.startsWith("/felicitacion")
         ? "/felicitacion/" : "/felicitacion/");
-  return base + "?" + params.toString();
+  return base + (query.toString() ? "?" + query : "") + "#" + params;
+}
+/* Las direcciones con el nombre no se ponen en el href: Analytics mide
+   los clics salientes y las registraría. Se abren al pulsar. */
+const shareUrls = {};
+function openShare(event, method) {
+  event.preventDefault();
+  track("compartir_enlace", { metodo: method });
+  window.open(shareUrls[method], "_blank", "noopener");
 }
 function refreshShare() {
   const link = shareLink();
+  const invite = tr("Te he preparado una felicitación navideña", "I made you a Christmas greeting");
   $("enlace").value = link;
-  const text = encodeURIComponent("Te he preparado una felicitación navideña: " + link);
-  $("whatsapp").href = "https://wa.me/?text=" + text;
-  $("telegram").href = "https://t.me/share/url?url=" +
+  const text = encodeURIComponent(invite + ": " + link);
+  shareUrls.whatsapp = "https://wa.me/?text=" + text;
+  shareUrls.telegram = "https://t.me/share/url?url=" +
     encodeURIComponent(link) + "&text=" +
-    encodeURIComponent("Te he preparado una felicitación navideña");
+    encodeURIComponent(invite);
 }
 
 /* Estadísticas GA4: solo eventos de uso, nunca el nombre ni el saludo. */
@@ -1289,11 +1453,22 @@ function track(event, params) {
 function init() {
   initAds();
   setCanvasFormat();
+  applyLang(detectLang());
+  $("idioma").addEventListener("click", e => {
+    e.preventDefault();
+    if (playing) return;
+    applyLang(tr("en", "es"));
+    try { localStorage.setItem("idioma", LANG); } catch (err) {}
+    history.replaceState(null, "", location.pathname);
+    poster(); refreshShare();
+  });
   window.addEventListener("resize", () => {
     const w0 = W; setCanvasFormat();
     if (W !== w0 && !playing) poster();
   });
-  const params = new URLSearchParams(location.search);
+  window.addEventListener("hashchange", () => location.reload());
+  const params = new URLSearchParams(location.hash.slice(1));
+  const de = params.get("de");
   const isRecipient = params.has("nombre");
   if (isRecipient) {
     $("nombre").value = params.get("nombre").slice(0, 28);
@@ -1301,10 +1476,11 @@ function init() {
     if (surface === "hielo" || surface === "nieve")
       document.querySelector(`input[name=superficie][value=${surface}]`).checked = true;
     if (params.get("saludo")) $("saludo").value = params.get("saludo").slice(0, 60);
-    const sender = (params.get("de") || "").trim().slice(0, 28);
+    const sender = (de || "").trim().slice(0, 28);
     if (sender) $("texto-destinatario").textContent =
-      sender + " te ha enviado una felicitación";
+      sender + tr(" te ha enviado una felicitación", " has sent you a Christmas greeting");
     $("remitente").value = params.get("nombre").slice(0, 28);
+    document.title = tr("Una felicitación navideña para ti", "A Christmas greeting for you");
     document.body.classList.add("destinatario");
     track("enlace_destinatario_abierto");
     $("pantalla-destinatario").hidden = false;
@@ -1317,11 +1493,11 @@ function init() {
   $("copiar").addEventListener("click", async () => { track("compartir_enlace", { metodo: "copiar" });
     try {
       await navigator.clipboard.writeText(shareLink());
-      $("estado").textContent = "Enlace copiado. Pégalo donde quieras.";
+      $("estado").textContent = tr("Enlace copiado. Pégalo donde quieras.", "Link copied. Paste it anywhere.");
     } catch (e) {
       $("enlace").select();
       document.execCommand("copy");
-      $("estado").textContent = "Enlace copiado. Pégalo donde quieras.";
+      $("estado").textContent = tr("Enlace copiado. Pégalo donde quieras.", "Link copied. Paste it anywhere.");
     }
   });
   const verDestinatario = async () => {
@@ -1330,20 +1506,21 @@ function init() {
     await play(false);
     /* Dejar disfrutar el nombre final antes de taparlo con botones. */
     await new Promise(r => setTimeout(r, 7000));
-    $("texto-destinatario").textContent = "¡Feliz Navidad!";
+    $("texto-destinatario").textContent = tr("¡Feliz Navidad!", "Merry Christmas!");
     $("ver-destinatario").hidden = true;
     $("otra-vez").hidden = false;
     $("crear-mia").hidden = false;
     $("pantalla-destinatario").hidden = false;
   };
   $("ver-destinatario").addEventListener("click", () => { track("reproducir_destinatario"); verDestinatario(); });
-  $("whatsapp").addEventListener("click", () => track("compartir_enlace", { metodo: "whatsapp" }));
-  $("telegram").addEventListener("click", () => track("compartir_enlace", { metodo: "telegram" }));
+  $("whatsapp").addEventListener("click", e => openShare(e, "whatsapp"));
+  $("telegram").addEventListener("click", e => openShare(e, "telegram"));
   $("otra-vez").addEventListener("click", () => { track("reproducir_otra_vez"); verDestinatario(); });
   $("crear-mia").addEventListener("click", async () => { track("crear_la_mia");
     document.body.classList.remove("destinatario");
     $("pantalla-destinatario").hidden = true;
     if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) {} }
+    document.title = pageTitle();
     history.replaceState(null, "", location.pathname);
     poster(); refreshShare();
     $("nombre").focus(); $("nombre").select();
