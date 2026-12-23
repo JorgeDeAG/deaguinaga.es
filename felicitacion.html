@@ -1120,9 +1120,26 @@ function poster() {
   $("duracion").textContent =
     `Duración aproximada: ${scene.duration.toFixed(1).replace(".", ",")} s · ${W}×${H}`;
 }
+/* Nombre seguro para el fichero descargado: minúsculas, sin acentos,
+   espacios a guiones y sin caracteres de ruta ni problemáticos en
+   Windows (/ \ : * ? " < > |). El cirílico se translitera para que
+   «Стели» no quede vacío y caiga en el genérico. */
+const TRANSLIT = {
+  "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh",
+  "з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o",
+  "п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"ts",
+  "ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu",
+  "я":"ya","є":"ye","і":"i","ї":"yi","ґ":"g","ў":"u","џ":"dz",
+  "ђ":"dj","љ":"lj","њ":"nj","ћ":"c","ќ":"kj","ѓ":"gj","ѕ":"dz",
+  "ß":"ss","æ":"ae","œ":"oe","ø":"o","å":"a","ð":"d","þ":"th",
+  "đ":"d","ł":"l","ı":"i"
+};
 function slugify(name) {
-  return name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "nombre";
+  const latin = [...String(name).toLowerCase()]
+    .map(c => TRANSLIT[c] ?? c).join("");
+  return latin.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+    || "nombre";
 }
 function pickMime() {
   const candidates = [
