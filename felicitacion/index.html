@@ -789,16 +789,16 @@ function drawTrail(ctx, scene, cam, path, sMax, reveal) {
     if (fog >= 1) continue;
     const scale = cam.focal / depth;
     const thin = path.thin[i] || 0;
-    const w = clamp(style.underW * scale * (1 - 0.62 * thin), 1.2, 30);
+    const w = clamp(style.underW * scale * (1 - 0.90 * thin), 1.2, 30);
     strokeLine(ctx, [pa, pb], lerpColor(style.under, fogBase, fog), w);
     ellipse(ctx, pa[0], pa[1], w / 2, w / 2, lerpColor(style.under, fogBase, fog));
     const na = [-path.tang[i][1], path.tang[i][0]];
     const nb = [-path.tang[j][1], path.tang[j][0]];
     for (const side of style.sides) {
-      const qa = cam.project([a[0] + na[0] * side * (1 - 0.62 * thin), a[1] + na[1] * side * (1 - 0.62 * thin)]);
-      const qb = cam.project([b[0] + nb[0] * side * (1 - 0.62 * thin), b[1] + nb[1] * side * (1 - 0.62 * thin)]);
+      const qa = cam.project([a[0] + na[0] * side * (1 - 0.90 * thin), a[1] + na[1] * side * (1 - 0.90 * thin)]);
+      const qb = cam.project([b[0] + nb[0] * side * (1 - 0.90 * thin), b[1] + nb[1] * side * (1 - 0.90 * thin)]);
       if (!qa || !qb) continue;
-      const wt = clamp(style.trackW * scale * (1 - 0.55 * thin), 1, 11);
+      const wt = clamp(style.trackW * scale * (1 - 0.85 * thin), 1, 11);
       strokeLine(ctx, [qa, qb], lerpColor(style.outer, fogBase, fog), wt);
       if (wt >= 3)
         strokeLine(ctx, [qa, qb], lerpColor(style.inner, fogBase, fog), Math.max(1, wt / 2));
