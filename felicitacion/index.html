@@ -1081,8 +1081,10 @@ function renderFrame(ctx, scene, t) {
   const pr = cam.project(pos);
   if (pr) {
     const [sx, sy, depth, scale] = pr;
+    /* camScale: la cámara se acerca con nombres largos; la figura
+       debe escalar igual o la cabeza se sale por arriba. */
     const heightPx = ["trace", "jump", "extra"].includes(phase)
-      ? 196 * (760 / Math.max(depth, 1)) * (cam.focal / 760)
+      ? 196 * scene.camScale * (760 / Math.max(depth, 1)) * (cam.focal / 760)
       : 196 * scale * 0.62;
     const sw = heightPx * 0.24;
     ellipse(ctx, sx, sy + 6, sw, sw * .16,
