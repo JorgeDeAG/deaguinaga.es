@@ -114,6 +114,13 @@
   #ver-destinatario { background: #b4232e; color: #fff; font-size: 1.15rem; padding: 16px 30px; }
   #crear-mia, #otra-vez { background: #fff; color: #14304a; font-size: 1.05rem; padding: 14px 24px; }
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GVZEYVPE90"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-GVZEYVPE90', { anonymize_ip: true });
+</script>
 </head>
 <body>
 <main>
@@ -1261,6 +1268,12 @@ function refreshShare() {
     encodeURIComponent(link) + "&text=" +
     encodeURIComponent("Te he preparado una felicitación navideña");
 }
+
+/* Estadísticas GA4: solo eventos de uso, nunca el nombre ni el saludo. */
+function track(event, params) {
+  if (typeof window !== "undefined" && typeof window.gtag === "function")
+    window.gtag("event", event, params || {});
+}
 function init() {
   initAds();
   setCanvasFormat();
@@ -1281,6 +1294,7 @@ function init() {
       sender + " te ha enviado una felicitación";
     $("remitente").value = params.get("nombre").slice(0, 28);
     document.body.classList.add("destinatario");
+    track("enlace_destinatario_abierto");
     $("pantalla-destinatario").hidden = false;
   }
   ["nombre", "saludo"].forEach(id =>
@@ -1288,7 +1302,7 @@ function init() {
   $("remitente").addEventListener("input", refreshShare);
   document.querySelectorAll("input[name=superficie]")
     .forEach(r => r.addEventListener("change", () => { poster(); refreshShare(); }));
-  $("copiar").addEventListener("click", async () => {
+  $("copiar").addEventListener("click", async () => { track("compartir_enlace", { metodo: "copiar" });
     try {
       await navigator.clipboard.writeText(shareLink());
       $("estado").textContent = "Enlace copiado. Pégalo donde quieras.";
@@ -1310,9 +1324,11 @@ function init() {
     $("crear-mia").hidden = false;
     $("pantalla-destinatario").hidden = false;
   };
-  $("ver-destinatario").addEventListener("click", verDestinatario);
-  $("otra-vez").addEventListener("click", verDestinatario);
-  $("crear-mia").addEventListener("click", async () => {
+  $("ver-destinatario").addEventListener("click", () => { track("reproducir_destinatario"); verDestinatario(); });
+  $("whatsapp").addEventListener("click", () => track("compartir_enlace", { metodo: "whatsapp" }));
+  $("telegram").addEventListener("click", () => track("compartir_enlace", { metodo: "telegram" }));
+  $("otra-vez").addEventListener("click", () => { track("reproducir_otra_vez"); verDestinatario(); });
+  $("crear-mia").addEventListener("click", async () => { track("crear_la_mia");
     document.body.classList.remove("destinatario");
     $("pantalla-destinatario").hidden = true;
     if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) {} }
@@ -1320,8 +1336,8 @@ function init() {
     poster(); refreshShare();
     $("nombre").focus(); $("nombre").select();
   });
-  $("ver").addEventListener("click", () => play(false));
-  $("grabar").addEventListener("click", () => play(true));
+  $("ver").addEventListener("click", () => { track("ver_felicitacion"); play(false); });
+  $("grabar").addEventListener("click", () => { track("grabar_video"); play(true); });
   $("cancelar").addEventListener("click", () => { if (playing) playing.cancel = true; });
   if (isRecipient) {
     scene = currentScene();
