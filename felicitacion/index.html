@@ -99,22 +99,9 @@
   body.destinatario .tarjeta {
     background: transparent; box-shadow: none; border-radius: 0; padding: 0;
   }
-  body.destinatario main {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 100dvh;
-  }
-  /* Sin ampliar más allá del tamaño nativo del lienzo (1280x720 en
-     horizontal, 720x1280 en vertical): en un monitor grande se ve
-     centrado y proporcionado, no con zoom. */
   body.destinatario #lienzo {
-    width: min(100vw, 177.78dvh, 1280px); height: auto;
-    aspect-ratio: 16 / 9; object-fit: contain;
+    width: 100vw; height: 100dvh; object-fit: contain;
     border-radius: 0; background: #0d2236;
-  }
-  @media (orientation: portrait) {
-    body.destinatario #lienzo {
-      width: min(100vw, 56.25dvh, 720px); aspect-ratio: 9 / 16;
-    }
   }
   #pantalla-destinatario {
     position: fixed; inset: 0; display: flex; flex-direction: column;
