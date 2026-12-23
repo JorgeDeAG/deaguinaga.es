@@ -186,14 +186,8 @@
     <p data-i18n="estado" id="estado">Escribe un nombre y pulsa «Grabar y descargar».</p>
 
     <div class="botones">
-      <button data-i18n="grabar" id="grabar" type="button">Grabar y descargar vídeo</button>
       <button data-i18n="ver" id="ver" type="button">Ver vista previa</button>
-      <button data-i18n="cancelar" id="cancelar" type="button" hidden>Cancelar</button>
-      <a id="descargar" class="descarga" hidden></a>
-      <button data-i18n="compartir" id="compartir" type="button" hidden>Compartir</button>
     </div>
-
-    <video id="resultado" controls playsinline hidden></video>
 
     <h2 data-i18n="h2compartir" style="margin:22px 0 6px">Compartir</h2>
     <p data-i18n="enlaceDirecto" style="margin:0 0 10px;color:#33506b">
@@ -207,6 +201,15 @@
       <a id="whatsapp" href="https://wa.me/" class="descarga" style="background:#1e8a4c" target="_blank" rel="noopener">WhatsApp</a>
       <a id="telegram" href="https://t.me/" class="descarga" style="background:#2c7fb8" target="_blank" rel="noopener">Telegram</a>
     </div>
+    <h2 style="margin:22px 0 6px">Vídeo</h2>
+    <div class="botones">
+      <button data-i18n="grabar" id="grabar" type="button">Grabar y descargar vídeo</button>
+      <button data-i18n="cancelar" id="cancelar" type="button" hidden>Cancelar</button>
+      <a id="descargar" class="descarga" hidden></a>
+      <button data-i18n="compartir" id="compartir" type="button" hidden>Compartir</button>
+    </div>
+
+    <video id="resultado" controls playsinline hidden></video>
   </section>
 
   <section class="tarjeta" style="margin-top:18px" data-i18n="ayuda">
