@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Felicitación navideña con tu nombre en la nieve</title>
-<link rel="canonical" href="https://deaguinaga.es/">
+<link rel="canonical" href="https://deaguinaga.es/felicitacion/">
 <meta property="og:title" content="Te han enviado una felicitación navideña">
 <meta name="twitter:title" content="Te han enviado una felicitación navideña">
 <meta property="og:description" content="Ábrela: es una sorpresa navideña para ti.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://deaguinaga.es/">
+<meta property="og:url" content="https://deaguinaga.es/felicitacion/">
 <meta property="og:image" content="https://deaguinaga.es/og-felicitacion-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1266,7 +1266,9 @@ function shareLink() {
   const sender = $("remitente").value.trim();
   if (sender) params.set("de", sender);
   const base = location.origin === "null" || location.protocol === "file:"
-    ? "https://deaguinaga.es/" : location.origin + location.pathname;
+    ? "https://deaguinaga.es/felicitacion/"
+    : location.origin + (location.pathname.startsWith("/felicitacion")
+        ? "/felicitacion/" : "/felicitacion/");
   return base + "?" + params.toString();
 }
 function refreshShare() {

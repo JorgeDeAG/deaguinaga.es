@@ -10,7 +10,7 @@ export async function onRequest(context) {
   const sender = (url.searchParams.get("de") || "").trim().slice(0, 28);
   const isRecipient = Boolean((url.searchParams.get("nombre") || "").trim());
   const response = await context.next();
-  if (url.pathname !== "/" || (!sender && !isRecipient)) return response;
+  if (!["/", "/felicitacion", "/felicitacion/"].includes(url.pathname) || (!sender && !isRecipient)) return response;
 
   const previewTitle = sender
     ? sender + " te ha enviado una felicitación navideña"
