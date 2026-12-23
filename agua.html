@@ -1444,7 +1444,7 @@
     <div>
       <div class="section-label">Tarifa</div>
       <h2 class="section-title display">Precio claro,<br>sin letra pequena</h2>
-      <p class="section-lead">Cuota mensual fija mas una pequena cantidad por contador activo. Sin permanencia, sin costes de implantacion ocultos, sin sorpresas.</p>
+      <p class="section-lead">Cuota mensual fija mas una pequena cantidad por contador activo, con tramos decrecientes. Sin permanencia obligatoria y sin costes ocultos: la implantacion es unica y se bonifica al 50% con compromiso de 24 meses.</p>
     </div>
     <div class="calc-panel">
       <div class="calc-label">Numero de contadores (abonados)</div>
@@ -1455,22 +1455,22 @@
       <div class="calc-breakdown">
         <div class="calc-row-b">
           <span>Cuota base mensual</span>
-          <span>500,00 €</span>
+          <span>350,00 €</span>
         </div>
         <div class="calc-row-b">
-          <span>Por contador (<span id="contNum">800</span> x 0,33 €)</span>
-          <span id="porContador">264,00 €</span>
+          <span>Por contador (<span id="contNum">800</span>, tramos 0,45 / 0,30 / 0,18 €)</span>
+          <span id="porContador">360,00 €</span>
         </div>
       </div>
       <div class="calc-total">
         <span class="calc-total-label">Total mensual</span>
         <div>
-          <span class="calc-total-num" id="precioMensualTexto">764,00 €</span>
+          <span class="calc-total-num" id="precioMensualTexto">710,00 €</span>
           <span class="calc-total-iva">+ IVA</span>
         </div>
       </div>
       <div class="calc-nota">
-        Precio sin permanencia. Incluye todos los servicios: emision de recibos, padron, C19, C60, aplicacion OAC, soporte, formacion y actualizacion normativa.
+        Cuota minima 450 €/mes. Incluye emision de recibos, padron, C19, C60, aplicacion OAC, actualizacion normativa y soporte en horario laboral hasta 3 horas al mes (horas extra: 60 €). Implantacion unica: 1.500 € hasta 1.000 contadores, 2.500 € hasta 5.000 y 4.000 € en adelante, bonificada al 50% con compromiso de 24 meses. Pago trimestral por adelantado y revision anual con el IPC.
       </div>
     </div>
   </div>
@@ -1543,7 +1543,7 @@
         <span class="faq-icon" style="font-size: 1.2rem;">+</span>
       </button>
       <div class="faq-answer" style="display: none; padding-bottom: 20px; color: var(--gris-suave); font-size: 0.9rem; line-height: 1.6;">
-        <p>Sin permanencia. El ayuntamiento puede rescindir el servicio con un preaviso de 30 días. En ese momento, se le entregarán todos sus datos (padrón, histórico de recibos, configuraciones) en un formato estándar (CSV, Excel). El software no es de su propiedad, pero puede seguir utilizando sus datos con cualquier otra herramienta. No hay penalizaciones por baja.</p>
+        <p>Sin permanencia. El ayuntamiento puede rescindir el servicio con un preaviso de 60 días. En ese momento, se le entregarán todos sus datos (padrón, histórico de recibos, configuraciones) en un formato estándar (CSV, Excel). El software no es de su propiedad, pero puede seguir utilizando sus datos con cualquier otra herramienta. No hay penalizaciones por baja.</p>
       </div>
     </div>
 
@@ -1554,7 +1554,7 @@
         <span class="faq-icon" style="font-size: 1.2rem;">+</span>
       </button>
       <div class="faq-answer" style="display: none; padding-bottom: 20px; color: var(--gris-suave); font-size: 0.9rem; line-height: 1.6;">
-        <p>Sí. Realizamos una prueba de concepto con datos reales anonimizados o con una muestra reducida de abonados. El ayuntamiento podrá comprobar que los cálculos se ajustan a sus ordenanzas y que la aplicación de atención ciudadana es fácil de usar. Una vez validado, se firma el contrato de prestación de servicios.</p>
+        <p>Sí. Realizamos una prueba de concepto con una muestra reducida de abonados. El ayuntamiento podrá comprobar que los cálculos se ajustan a sus ordenanzas y que la aplicación de atención ciudadana es fácil de usar. Una vez validado, se firma el contrato de prestación de servicios.</p>
       </div>
     </div>
   </div>
@@ -1714,10 +1714,12 @@
   function actualizarPrecio() {
     let contadores = parseFloat(inputContadores.value) || 0;
     if (contadores < 0) contadores = 0;
-    const base = 500;
-    const porContadorRate = 0.33;
-    const porContadorTotal = contadores * porContadorRate;
-    const total = base + porContadorTotal;
+    const base = 350;
+    const tramo1 = Math.min(contadores, 1000) * 0.45;
+    const tramo2 = Math.max(0, Math.min(contadores, 5000) - 1000) * 0.30;
+    const tramo3 = Math.max(0, contadores - 5000) * 0.18;
+    const porContadorTotal = tramo1 + tramo2 + tramo3;
+    const total = Math.max(450, base + porContadorTotal);
     spanCont.textContent = Math.round(contadores);
     spanPorCont.textContent = fmt(porContadorTotal);
     spanPrecio.textContent = fmt(total);
