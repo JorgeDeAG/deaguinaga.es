@@ -1622,7 +1622,7 @@
         }
       ?> -->
 
-      <form id="leadForm" action="enviar.php" method="POST">
+      <form id="leadForm" action="/api/contacto" method="POST">
         <div class="form-group">
           <label>Nombre y cargo</label>
           <input type="text" name="nombre" placeholder="Ej. Alcalde, Concejal de Hacienda, Secretario..." required>
@@ -1691,7 +1691,7 @@
   <div class="footer-inner">
     <div class="footer-logo">AguaMunicipal</div>
     <div class="footer-links">
-      <a href="mailto:contacto@aguamunicipal.es">contacto@aguamunicipal.es</a>
+      <a href="/cdn-cgi/l/email-protection#d1b2bebfa5b0b2a5be91b0b6a4b0bca4bfb8b2b8a1b0bdffb4a2"><span class="__cf_email__" data-cfemail="21424e4f554042554e61404654404c544f48424851404d0f4452">[email&#160;protected]</span></a>
       <a href="tel:+34600000000">+34 600 000 000</a>
       <a href="privacidad.html">Privacidad</a>
     </div>
@@ -1701,7 +1701,7 @@
   </div>
 </footer>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
   const inputContadores = document.getElementById('numContadores');
   const spanPrecio = document.getElementById('precioMensualTexto');
   const spanCont = document.getElementById('contNum');
@@ -1760,5 +1760,20 @@
   });
 </script>
 
+<script>
+document.getElementById('leadForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var boton = this.querySelector('button[type=submit]');
+  boton.disabled = true; boton.textContent = 'Enviando…';
+  try {
+    var r = await fetch('/api/contacto', { method: 'POST', body: new FormData(this) });
+    if (!r.ok) throw new Error();
+    this.innerHTML = '<p style="font-size:1.1em"><strong>Solicitud enviada.</strong> Gracias; le responderemos en breve.</p>';
+  } catch (_) {
+    boton.disabled = false; boton.textContent = 'Enviar solicitud →';
+    alert('No se ha podido enviar. Inténtelo de nuevo o escriba a agua@deaguinaga.es');
+  }
+});
+</script>
 </body>
 </html>
