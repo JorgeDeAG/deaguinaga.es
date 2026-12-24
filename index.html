@@ -20,7 +20,11 @@
     padding: 32px clamp(20px, 3.5vw, 48px); background: #f7f2e7;
     border-left: 1px solid #d8c9a8; overflow-y: auto;
   }
-  h1 { margin: 0 0 4px; font-size: clamp(1.8em, 3vw, 2.6em); }
+  h1 { margin: 0 0 4px; }
+  h1 .archivo { display: block; font-size: .95em; letter-spacing: .42em; text-transform: uppercase;
+    color: #8a6d3b; font-weight: normal; margin-bottom: 6px; }
+  h1 .apellido { display: block; white-space: nowrap; font-size: clamp(1.45em, 2.6vw, 2.3em);
+    line-height: 1.1; border-bottom: 2px solid #c9a86a; padding-bottom: 12px; }
   .lema { color: #6b5a44; margin: 0 0 8px; font-style: italic; }
   h2 { font-size: .9em; letter-spacing: .14em; text-transform: uppercase; color: #8a6d3b;
        margin: 24px 0 10px; border-top: 1px solid #e3d5b5; padding-top: 16px; }
@@ -41,7 +45,7 @@
   <div class="lienzo">
     <div class="escudo" role="img" aria-label="Escudo familiar de Aguinaga"></div>
     <main class="panel">
-      <h1>Archivo de Aguinaga Hurtado</h1>
+      <h1><span class="archivo">Archivo</span><span class="apellido">de Aguinaga Hurtado</span></h1>
 
       <h2>Historia familiar</h2>
       <nav class="enlaces">
