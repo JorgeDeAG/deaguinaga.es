@@ -1635,12 +1635,12 @@
 
         <div class="form-grid">
           <div class="form-group">
-            <label>Municipio</label>
-            <input type="text" name="municipio" autocomplete="address-level2" placeholder="Nombre del municipio" required>
-          </div>
-          <div class="form-group">
             <label>Código postal</label>
             <input type="text" name="cp" placeholder="Ej. 45001" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" autocomplete="postal-code">
+          </div>
+          <div class="form-group">
+            <label>Municipio</label>
+            <input type="text" name="municipio" autocomplete="address-level2" placeholder="Nombre del municipio" required>
           </div>
           <div class="form-group">
             <label>Provincia</label>
@@ -1832,6 +1832,27 @@ document.getElementById('leadForm').addEventListener('submit', async function (e
     alert('No se ha podido enviar. Inténtelo de nuevo o escriba a agua@deaguinaga.es');
   }
 });
+</script>
+<script>
+(function () {
+  var provincias = {"01":"Álava","02":"Albacete","03":"Alicante","04":"Almería","05":"Ávila","06":"Badajoz","07":"Illes Balears","08":"Barcelona","09":"Burgos","10":"Cáceres","11":"Cádiz","12":"Castellón","13":"Ciudad Real","14":"Córdoba","15":"A Coruña","16":"Cuenca","17":"Girona","18":"Granada","19":"Guadalajara","20":"Gipuzkoa","21":"Huelva","22":"Huesca","23":"Jaén","24":"León","25":"Lleida","26":"La Rioja","27":"Lugo","28":"Madrid","29":"Málaga","30":"Murcia","31":"Navarra","32":"Ourense","33":"Asturias","34":"Palencia","35":"Las Palmas","36":"Pontevedra","37":"Salamanca","38":"Santa Cruz de Tenerife","39":"Cantabria","40":"Segovia","41":"Sevilla","42":"Soria","43":"Tarragona","44":"Teruel","45":"Toledo","46":"Valencia","47":"Valladolid","48":"Bizkaia","49":"Zamora","50":"Zaragoza","51":"Ceuta","52":"Melilla"};
+  var cp = document.querySelector('input[name=cp]');
+  var municipio = document.querySelector('input[name=municipio]');
+  var provincia = document.querySelector('select[name=provincia]');
+  if (!cp) return;
+  cp.addEventListener('input', function () {
+    var v = cp.value.trim();
+    if (!/^[0-9]{5}$/.test(v)) return;
+    var p = provincias[v.slice(0, 2)];
+    if (p) provincia.value = p;
+    fetch('https://api.zippopotam.us/es/' + v)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.places && d.places[0]) municipio.value = d.places[0]['place name'];
+      })
+      .catch(function () {});
+  });
+})();
 </script>
 </body>
 </html>
