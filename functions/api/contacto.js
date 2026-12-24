@@ -3,7 +3,8 @@
 export async function onRequestPost({ request, env }) {
   const datos = await request.formData();
   const campo = (n) => String(datos.get(n) || "").trim().slice(0, 500);
-  const nombre = campo("nombre"), municipio = campo("municipio"),
+  if (campo("web")) return Response.json({ ok: true });
+  const nombre = campo("nombre"), municipio = campo("municipio"), cp = campo("cp"),
         provincia = campo("provincia"), email = campo("email"),
         telefono = campo("telefono"), contadores = campo("contadores"),
         situacion = campo("situacion");
@@ -13,7 +14,7 @@ export async function onRequestPost({ request, env }) {
   const texto = [
     "Nueva solicitud de información — AguaMunicipal", "",
     "Nombre y cargo: " + nombre,
-    "Municipio: " + municipio + " (" + provincia + ")",
+    "Municipio: " + municipio + " (" + provincia + ")" + (cp ? " — CP " + cp : ""),
     "Correo: " + email,
     "Teléfono: " + telefono,
     "Contadores aproximados: " + contadores,

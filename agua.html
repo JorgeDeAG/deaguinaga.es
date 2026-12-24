@@ -1625,24 +1625,74 @@
       <form id="leadForm" action="/api/contacto" method="POST">
         <div class="form-group">
           <label>Nombre y cargo</label>
-          <input type="text" name="nombre" placeholder="Ej. Alcalde, Concejal de Hacienda, Secretario..." required>
+          <input type="text" name="nombre" autocomplete="name" placeholder="Ej. Alcalde, Concejal de Hacienda, Secretario..." required>
         </div>
 
         <div class="form-grid">
           <div class="form-group">
             <label>Municipio</label>
-            <input type="text" name="municipio" placeholder="Nombre del municipio" required>
+            <input type="text" name="municipio" autocomplete="address-level2" placeholder="Nombre del municipio" required>
+          </div>
+          <div class="form-group">
+            <label>Código postal</label>
+            <input type="text" name="cp" placeholder="Ej. 45001" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" autocomplete="postal-code">
           </div>
           <div class="form-group">
             <label>Provincia</label>
             <select name="provincia" required>
               <option value="" disabled selected>Seleccionar...</option>
+              <option>A Coruña</option>
+              <option>Álava</option>
               <option>Albacete</option>
+              <option>Alicante</option>
+              <option>Almería</option>
+              <option>Asturias</option>
+              <option>Ávila</option>
+              <option>Badajoz</option>
+              <option>Barcelona</option>
+              <option>Bizkaia</option>
+              <option>Burgos</option>
+              <option>Cáceres</option>
+              <option>Cádiz</option>
+              <option>Cantabria</option>
+              <option>Castellón</option>
               <option>Ciudad Real</option>
+              <option>Córdoba</option>
               <option>Cuenca</option>
+              <option>Gipuzkoa</option>
+              <option>Girona</option>
+              <option>Granada</option>
               <option>Guadalajara</option>
+              <option>Huelva</option>
+              <option>Huesca</option>
+              <option>Illes Balears</option>
+              <option>Jaén</option>
+              <option>La Rioja</option>
+              <option>Las Palmas</option>
+              <option>León</option>
+              <option>Lleida</option>
+              <option>Lugo</option>
+              <option>Madrid</option>
+              <option>Málaga</option>
+              <option>Murcia</option>
+              <option>Navarra</option>
+              <option>Ourense</option>
+              <option>Palencia</option>
+              <option>Pontevedra</option>
+              <option>Salamanca</option>
+              <option>Santa Cruz de Tenerife</option>
+              <option>Segovia</option>
+              <option>Sevilla</option>
+              <option>Soria</option>
+              <option>Tarragona</option>
+              <option>Teruel</option>
               <option>Toledo</option>
-              <option>Otra provincia</option>
+              <option>Valencia</option>
+              <option>Valladolid</option>
+              <option>Zamora</option>
+              <option>Zaragoza</option>
+              <option>Ceuta</option>
+              <option>Melilla</option>
             </select>
           </div>
         </div>
@@ -1650,11 +1700,11 @@
         <div class="form-grid">
           <div class="form-group">
             <label>Correo electronico</label>
-            <input type="email" name="email" placeholder="alcalde@municipio.es" required>
+            <input type="email" name="email" autocomplete="email" placeholder="alcalde@municipio.es" required>
           </div>
           <div class="form-group">
             <label>Telefono</label>
-            <input type="tel" name="telefono" placeholder="+34 600 000 000" required>
+            <input type="tel" name="telefono" autocomplete="tel" placeholder="+34 600 000 000" required>
           </div>
         </div>
 
@@ -1679,6 +1729,7 @@
           <label for="privacidad">Acepto la <a href="privacidad.html" target="_blank">politica de privacidad</a> y consiento el tratamiento de mis datos para atender esta consulta.</label>
         </div>
 
+        <input type="text" name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
         <button type="submit" class="btn-submit">Enviar solicitud &rarr;</button>
         <p class="form-nota">Sus datos seran tratados con confidencialidad y no seran cedidos a terceros.</p>
       </form>
