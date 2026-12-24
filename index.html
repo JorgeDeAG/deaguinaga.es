@@ -1,40 +1,55 @@
-<HTML>
-<HEADER>
-<TITLE>de Aguinaga</TITLE>
-<STYLE>
-BODY {
-  background-image: url(aguinaga.jpg);
-  //background-repeat:no-repeat;
-  background-position: center center;  
-  background-size: contain;
-  background-color:rgba(0, 0, 0, 0.5);
-  width: 100%;
-  resize: both;
-  overflow: hidden;
-}
-DIV{
-	background-color: #FFFFFFF0;
-	width: 80%;
-	padding: 2%;
-	border: 1px
-	border-style: solid;
-	margin: auto auto auto auto
-}
-.vertical-center {
-  margin: 0;
-  position: absolute;
-  top: 50%;
-  -ms-transform: translateY(-50%);
-  transform: translateY(-50%);
-}
-</STYLE>
-</HEADER>
-<BODY>
-<DIV class="vertical-center" style="text-align:center;font-family:Georgia,serif">
-<h1>de Aguinaga</h1>
-<p><a href="antonio.html">Antonio de Aguinaga Tellería</a></p>
-<p><a href="raimundo.html">Raimundo de Miguel</a> · <a href="publio.html">Publio Hurtado</a></p>
-<p><a href="felicitacion/">Felicitación navideña</a> · <a href="agua.html">AguaMunicipal</a></p>
-</DIV>
-</BODY>
-</HTML>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>de Aguinaga</title>
+<meta name="description" content="Archivo de Aguinaga Hurtado: historia familiar y local, y proyectos.">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow: hidden; }
+  body {
+    font-family: Georgia, serif; color: #2b2118; min-height: 100dvh;
+    background-image: url(aguinaga.jpg); background-position: center;
+    background-size: contain; background-repeat: no-repeat; background-color: #e8dcc0;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .tarjeta {
+    background: rgba(255,255,255,.94); border: 1px solid #d8c9a8; border-radius: 12px;
+    max-width: 560px; width: 100%; padding: 28px 32px; text-align: center;
+    box-shadow: 0 8px 32px rgba(60,40,10,.25);
+  }
+  h1 { margin: 0 0 4px; font-size: 2.2em; }
+  .lema { color: #6b5a44; margin: 0 0 20px; font-style: italic; }
+  h2 { font-size: .95em; letter-spacing: .14em; text-transform: uppercase; color: #8a6d3b;
+       margin: 22px 0 10px; border-top: 1px solid #e3d5b5; padding-top: 16px; }
+  h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 6px; }
+  .enlaces { display: flex; flex-direction: column; gap: 8px; }
+  .enlaces a {
+    display: block; padding: 10px 14px; border: 1px solid #d8c9a8; border-radius: 8px;
+    color: #2b2118; text-decoration: none; background: #fbf7ec;
+  }
+  .enlaces a:hover { background: #f3e9d2; }
+  .enlaces small { display: block; color: #6b5a44; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <main class="tarjeta">
+    <h1>de Aguinaga</h1>
+    <p class="lema">Archivo de Aguinaga Hurtado</p>
+
+    <h2>Historia familiar</h2>
+    <nav class="enlaces">
+      <a href="antonio.html">Antonio de Aguinaga Tellería<small>Jurista laboralista e inspector de Trabajo</small></a>
+      <a href="raimundo.html">Raimundo de Miguel<small>El diccionario latino-español de 1867</small></a>
+      <a href="publio.html">Publio Hurtado<small>Escritor e historiador de Cáceres</small></a>
+    </nav>
+
+    <h2>Proyectos</h2>
+    <nav class="enlaces">
+      <a href="felicitacion/">Felicitación navideña<small>Tu nombre, trazado en la nieve</small></a>
+      <a href="agua.html">AguaMunicipal<small>Gestión pública del ciclo del agua</small></a>
+    </nav>
+  </main>
+</body>
+</html>
