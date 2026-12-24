@@ -23,7 +23,7 @@
   h1 { margin: 0 0 4px; }
   h1 .archivo { display: block; font-size: .95em; letter-spacing: .42em; text-transform: uppercase;
     color: #8a6d3b; font-weight: normal; margin-bottom: 6px; }
-  h1 .apellido { display: block; white-space: nowrap; font-size: clamp(1.45em, 2.6vw, 2.3em);
+  h1 .apellido { display: block; white-space: nowrap; font-size: clamp(1.05em, 2.6vw, 2.3em);
     line-height: 1.1; border-bottom: 2px solid #c9a86a; padding-bottom: 12px; }
   .lema { color: #6b5a44; margin: 0 0 8px; font-style: italic; }
   h2 { font-size: .9em; letter-spacing: .14em; text-transform: uppercase; color: #8a6d3b;
@@ -35,9 +35,10 @@
   .enlaces small { display: block; color: #6b5a44; margin-top: 2px; }
   @media (max-width: 760px) {
     html, body { overflow: auto; }
-    .lienzo { flex-direction: column; }
-    .escudo { flex: 0 0 61.8dvh; }
-    .panel { flex: 1; border-left: 0; border-top: 1px solid #d8c9a8; }
+    .lienzo { flex-direction: column; min-height: 0; }
+    .escudo { flex: 0 0 45dvh; }
+    .panel { flex: 1; border-left: 0; border-top: 1px solid #d8c9a8; overflow: visible; }
+    h1 .apellido { font-size: clamp(1.3em, 7.2vw, 2em); }
   }
 </style>
 </head>
