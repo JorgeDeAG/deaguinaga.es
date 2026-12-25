@@ -1104,16 +1104,21 @@ function renderFrame(ctx, scene, t) {
     ctx.globalAlpha = greetA;
     let size = 56;
     const maxW = W * 0.88;
-    ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`;
     const words = scene.greeting.split(/\s+/);
-    const lines = [];
-    let line = "";
-    for (const word of words) {
-      const test = line ? line + " " + word : word;
-      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
-      else line = test;
-    }
-    if (line) lines.push(line);
+    const wrap = () => {
+      ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`;
+      const ls = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > maxW && line) { ls.push(line); line = word; }
+        else line = test;
+      }
+      if (line) ls.push(line);
+      return ls;
+    };
+    let lines = wrap();
+    while (lines.length > 3 && size > 24) { size -= 2; lines = wrap(); }
     const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
     if (widest > maxW) {
       size = Math.max(24, Math.floor(56 * maxW / widest));
