@@ -1103,17 +1103,31 @@ function renderFrame(ctx, scene, t) {
     ctx.save();
     ctx.globalAlpha = greetA;
     let size = 56;
+    const maxW = W * 0.88;
     ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`;
-    const tw = ctx.measureText(scene.greeting).width;
-    if (tw > 1120) {
-      size = Math.max(24, Math.floor(56 * 1120 / tw));
+    const words = scene.greeting.split(/\s+/);
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const test = line ? line + " " + word : word;
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+    if (widest > maxW) {
+      size = Math.max(24, Math.floor(56 * maxW / widest));
       ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`;
     }
     ctx.textAlign = "center"; ctx.textBaseline = "top";
-    ctx.fillStyle = "rgba(255,255,255,.92)";
-    ctx.fillText(scene.greeting, W / 2 + 2, H * 0.845 + 2);
-    ctx.fillStyle = "rgb(163,22,33)";
-    ctx.fillText(scene.greeting, W / 2, H * 0.845);
+    const lineH = size * 1.18;
+    const y0 = H * 0.845 - (lines.length - 1) * lineH;
+    lines.forEach((l, i) => {
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ctx.fillText(l, W / 2 + 2, y0 + i * lineH + 2);
+      ctx.fillStyle = "rgb(163,22,33)";
+      ctx.fillText(l, W / 2, y0 + i * lineH);
+    });
     ctx.restore();
   }
   return st;
