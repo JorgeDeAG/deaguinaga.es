@@ -242,7 +242,7 @@
 
 
 <div id="pantalla-destinatario" hidden>
-  <p data-i18n="texto" id="texto-destinatario">Alguien te ha enviado una felicitación</p>
+  <p data-i18n="texto" id="texto-destinatario">Alguien ha enviado una felicitación</p>
   <div class="fila">
     <button data-i18n="verDest" id="ver-destinatario" type="button">▶ Ver mi felicitación</button>
     <button data-i18n="otraVez" id="otra-vez" type="button" hidden>Ver otra vez</button>
@@ -1519,7 +1519,7 @@ function init() {
     if (params.get("saludo")) $("saludo").value = params.get("saludo").slice(0, 60);
     const sender = (de || "").trim().slice(0, 40);
     if (sender) $("texto-destinatario").textContent =
-      sender + tr(" te ha enviado una felicitación", " has sent you a Christmas greeting");
+      sender + tr(" ha enviado una felicitación", " has sent you a Christmas greeting");
     $("remitente").value = params.get("nombre").slice(0, 40);
     document.title = tr("Una felicitación navideña para ti", "A Christmas greeting for you");
     document.body.classList.add("destinatario");
