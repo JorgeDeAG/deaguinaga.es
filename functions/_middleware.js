@@ -18,10 +18,10 @@ export async function onRequest(context) {
   if (!["/", "/felicitacion", "/felicitacion/"].includes(url.pathname) || (!sender && !isRecipient)) return response;
 
   const previewTitle = sender
-    ? sender + " te ha enviado una felicitación navideña"
+    ? sender + " ha enviado una felicitación navideña"
     : "Te han enviado una felicitación navideña";
   const tabTitle = sender
-    ? sender + " te ha enviado una felicitación navideña"
+    ? sender + " ha enviado una felicitación navideña"
     : "Una felicitación navideña para ti";
 
   let rewriter = new HTMLRewriter()
