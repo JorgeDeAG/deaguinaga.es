@@ -1512,15 +1512,15 @@ function init() {
   const de = params.get("de");
   const isRecipient = params.has("nombre");
   if (isRecipient) {
-    $("nombre").value = params.get("nombre").slice(0, 28);
+    $("nombre").value = params.get("nombre").slice(0, 40);
     const surface = params.get("superficie");
     if (surface === "hielo" || surface === "nieve")
       document.querySelector(`input[name=superficie][value=${surface}]`).checked = true;
     if (params.get("saludo")) $("saludo").value = params.get("saludo").slice(0, 60);
-    const sender = (de || "").trim().slice(0, 28);
+    const sender = (de || "").trim().slice(0, 40);
     if (sender) $("texto-destinatario").textContent =
       sender + tr(" te ha enviado una felicitación", " has sent you a Christmas greeting");
-    $("remitente").value = params.get("nombre").slice(0, 28);
+    $("remitente").value = params.get("nombre").slice(0, 40);
     document.title = tr("Una felicitación navideña para ti", "A Christmas greeting for you");
     document.body.classList.add("destinatario");
     track("enlace_destinatario_abierto");
